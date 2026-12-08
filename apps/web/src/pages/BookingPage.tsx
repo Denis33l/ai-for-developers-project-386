@@ -1,9 +1,13 @@
+import { useState } from "react";
 import { Link } from "react-router";
 
 import { MeetingTypesPanel } from "@/components/MeetingTypesPanel";
+import { SlotsCalendar } from "@/components/SlotsCalendar";
 import { Button } from "@/components/ui/button";
 
 export function BookingPage() {
+  const [selectedMeetingTypeId, setSelectedMeetingTypeId] = useState<string | null>(null);
+
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b">
@@ -26,12 +30,33 @@ export function BookingPage() {
           <p className="text-muted-foreground">Выберите тип встречи, чтобы записаться на звонок.</p>
         </div>
 
-        <section aria-labelledby="booking-meeting-types-heading" className="space-y-4">
-          <h2 className="text-2xl font-semibold tracking-tight" id="booking-meeting-types-heading">
-            Типы встреч
-          </h2>
-          <MeetingTypesPanel />
-        </section>
+        <div className="grid gap-8 lg:grid-cols-2">
+          <section aria-labelledby="booking-meeting-types-heading" className="space-y-4">
+            <h2
+              className="text-2xl font-semibold tracking-tight"
+              id="booking-meeting-types-heading"
+            >
+              Типы встреч
+            </h2>
+            <MeetingTypesPanel
+              onSelect={setSelectedMeetingTypeId}
+              selectedId={selectedMeetingTypeId}
+            />
+          </section>
+
+          <section aria-labelledby="booking-calendar-heading" className="space-y-4">
+            <h2 className="text-2xl font-semibold tracking-tight" id="booking-calendar-heading">
+              Календарь
+            </h2>
+            {selectedMeetingTypeId ? (
+              <SlotsCalendar key={selectedMeetingTypeId} meetingTypeId={selectedMeetingTypeId} />
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Выберите тип встречи, чтобы увидеть свободные слоты.
+              </p>
+            )}
+          </section>
+        </div>
 
         <div>
           <Button asChild variant="outline">

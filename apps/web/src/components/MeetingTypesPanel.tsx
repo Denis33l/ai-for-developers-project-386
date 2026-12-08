@@ -4,7 +4,12 @@ import { MeetingTypeList } from "@/components/MeetingTypeList";
 import { ShowMoreButton } from "@/components/ShowMoreButton";
 import { useMeetingTypes } from "@/queries/meeting-types";
 
-export function MeetingTypesPanel() {
+type MeetingTypesPanelProps = {
+  onSelect?: (meetingTypeId: string) => void;
+  selectedId?: string | null;
+};
+
+export function MeetingTypesPanel({ onSelect, selectedId = null }: MeetingTypesPanelProps) {
   const query = useMeetingTypes();
 
   if (query.isPending) {
@@ -30,7 +35,7 @@ export function MeetingTypesPanel() {
 
   return (
     <div className="space-y-4">
-      <MeetingTypeList items={items} />
+      <MeetingTypeList items={items} onSelect={onSelect} selectedId={selectedId} />
       {query.hasNextPage ? (
         <ShowMoreButton
           isLoading={query.isFetchingNextPage}
