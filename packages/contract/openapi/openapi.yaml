@@ -69,17 +69,42 @@ paths:
   /api/meeting-types:
     get:
       operationId: Api_listMeetingTypes
-      description: Публичный список типов встреч в порядке создания.
-      parameters: []
+      description: Публичный список типов встреч в порядке создания; постранично.
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: 'Сколько типов вернуть: от 1 до 50, по умолчанию 10.'
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 50
+            default: 10
+          explode: false
+        - name: offset
+          in: query
+          required: false
+          description: 'Сколько типов пропустить: от 0.'
+          schema:
+            type: integer
+            format: int32
+            minimum: 0
+            default: 0
+          explode: false
       responses:
         '200':
           description: The request has succeeded.
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/MeetingType'
+                $ref: '#/components/schemas/MeetingTypeList'
+        '400':
+          description: Ошибка валидации запроса (400).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
     post:
       operationId: Api_createMeetingType
       description: Создаёт тип встречи.
@@ -326,6 +351,23 @@ components:
           $ref: '#/components/schemas/MeetingDuration'
           description: 'Длительность встречи в минутах: от 15 до 240, кратна 15.'
       description: 'Тип встречи: шаблон, который задаёт содержание и длительность встречи.'
+    MeetingTypeList:
+      type: object
+      required:
+        - items
+        - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MeetingType'
+          description: Типы встреч в порядке создания.
+        total:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Общее число типов встреч.
+      description: Страница публичного списка типов встреч.
     MeetingTypeRef:
       type: object
       required:

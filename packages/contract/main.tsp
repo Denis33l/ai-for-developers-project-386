@@ -14,10 +14,21 @@ namespace Api {
   @route("/health")
   op health(): HealthResponse;
 
-  @doc("Публичный список типов встреч в порядке создания.")
+  @doc("Публичный список типов встреч в порядке создания; постранично.")
   @get
   @route("/meeting-types")
-  op listMeetingTypes(): MeetingType[];
+  op listMeetingTypes(
+    @doc("Сколько типов вернуть: от 1 до 50, по умолчанию 10.")
+    @query
+    @minValue(1)
+    @maxValue(50)
+    limit?: int32 = 10,
+
+    @doc("Сколько типов пропустить: от 0.")
+    @query
+    @minValue(0)
+    offset?: int32 = 0,
+  ): MeetingTypeList | BadRequestResponse;
 
   @doc("Создаёт тип встречи.")
   @post
@@ -78,6 +89,16 @@ model CreateMeetingTypeRequest {
 
   @doc("Длительность встречи в минутах: от 15 до 240, кратна 15.")
   durationMinutes: MeetingDuration;
+}
+
+@doc("Страница публичного списка типов встреч.")
+model MeetingTypeList {
+  @doc("Типы встреч в порядке создания.")
+  items: MeetingType[];
+
+  @doc("Общее число типов встреч.")
+  @minValue(0)
+  total: int32;
 }
 
 @doc("День календаря записи: дата в Europe/Moscow и свободные слоты дня.")

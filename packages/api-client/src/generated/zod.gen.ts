@@ -75,6 +75,14 @@ export const zMeetingType = z.object({
 });
 
 /**
+ * Страница публичного списка типов встреч.
+ */
+export const zMeetingTypeList = z.object({
+    items: z.array(zMeetingType),
+    total: z.int().gte(0).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
  * Краткие сведения о типе встречи внутри Booking.
  */
 export const zMeetingTypeRef = z.object({
@@ -151,10 +159,15 @@ export const zApiCreateBookingResponse = zBooking;
  */
 export const zApiHealthResponse = zHealthResponse;
 
+export const zApiListMeetingTypesQuery = z.object({
+    limit: z.int().gte(1).lte(50).optional().default(10),
+    offset: z.int().gte(0).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(0)
+});
+
 /**
  * The request has succeeded.
  */
-export const zApiListMeetingTypesResponse = z.array(zMeetingType);
+export const zApiListMeetingTypesResponse = zMeetingTypeList;
 
 export const zApiCreateMeetingTypeBody = zCreateMeetingTypeRequest;
 

@@ -167,6 +167,20 @@ export type MeetingType = {
 };
 
 /**
+ * Страница публичного списка типов встреч.
+ */
+export type MeetingTypeList = {
+    /**
+     * Типы встреч в порядке создания.
+     */
+    items: Array<MeetingType>;
+    /**
+     * Общее число типов встреч.
+     */
+    total: number;
+};
+
+/**
  * Краткие сведения о типе встречи внутри Booking.
  */
 export type MeetingTypeRef = {
@@ -276,15 +290,33 @@ export type ApiHealthResponse = ApiHealthResponses[keyof ApiHealthResponses];
 export type ApiListMeetingTypesData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Сколько типов вернуть: от 1 до 50, по умолчанию 10.
+         */
+        limit?: number;
+        /**
+         * Сколько типов пропустить: от 0.
+         */
+        offset?: number;
+    };
     url: '/api/meeting-types';
 };
+
+export type ApiListMeetingTypesErrors = {
+    /**
+     * Ошибка валидации запроса (400).
+     */
+    400: ErrorResponse;
+};
+
+export type ApiListMeetingTypesError = ApiListMeetingTypesErrors[keyof ApiListMeetingTypesErrors];
 
 export type ApiListMeetingTypesResponses = {
     /**
      * The request has succeeded.
      */
-    200: Array<MeetingType>;
+    200: MeetingTypeList;
 };
 
 export type ApiListMeetingTypesResponse = ApiListMeetingTypesResponses[keyof ApiListMeetingTypesResponses];
