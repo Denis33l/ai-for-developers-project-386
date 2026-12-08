@@ -18,7 +18,8 @@ run = "pnpm generate"
 
 [tasks.dev]
 description = "Start API and web dev servers"
-run = "mise daemons start"
+daemons = ["api", "web"]
+run = "echo API: http://127.0.0.1:3000  Web: http://127.0.0.1:5173"
 
 [tasks."dev:stop"]
 description = "Stop dev servers"
