@@ -4,8 +4,53 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+/**
+ * Данные для создания типа встречи.
+ */
+export type CreateMeetingTypeRequest = {
+    /**
+     * Название типа встречи: 1–100 символов после удаления пробелов по краям.
+     */
+    title: string;
+    /**
+     * Описание типа встречи: до 500 символов; если не задано, в ответе отсутствует.
+     */
+    description?: string;
+    /**
+     * Длительность встречи в минутах: от 15 до 240, кратна 15.
+     */
+    durationMinutes: MeetingDuration;
+};
+
 export type HealthResponse = {
     status: 'ok';
+};
+
+/**
+ * Допустимая длительность встречи в минутах: 15–240 с шагом 15.
+ */
+export type MeetingDuration = 15 | 30 | 45 | 60 | 75 | 90 | 105 | 120 | 135 | 150 | 165 | 180 | 195 | 210 | 225 | 240;
+
+/**
+ * Тип встречи: шаблон, который задаёт содержание и длительность встречи.
+ */
+export type MeetingType = {
+    /**
+     * Идентификатор типа встречи (UUID v4).
+     */
+    id: string;
+    /**
+     * Название типа встречи.
+     */
+    title: string;
+    /**
+     * Описание типа встречи.
+     */
+    description?: string;
+    /**
+     * Длительность встречи в минутах: от 15 до 240, кратна 15.
+     */
+    durationMinutes: MeetingDuration;
 };
 
 export type ApiHealthData = {
@@ -23,3 +68,35 @@ export type ApiHealthResponses = {
 };
 
 export type ApiHealthResponse = ApiHealthResponses[keyof ApiHealthResponses];
+
+export type ApiListMeetingTypesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/meeting-types';
+};
+
+export type ApiListMeetingTypesResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: Array<MeetingType>;
+};
+
+export type ApiListMeetingTypesResponse = ApiListMeetingTypesResponses[keyof ApiListMeetingTypesResponses];
+
+export type ApiCreateMeetingTypeData = {
+    body: CreateMeetingTypeRequest;
+    path?: never;
+    query?: never;
+    url: '/api/meeting-types';
+};
+
+export type ApiCreateMeetingTypeResponses = {
+    /**
+     * The request has succeeded and a new resource has been created as a result.
+     */
+    201: MeetingType;
+};
+
+export type ApiCreateMeetingTypeResponse = ApiCreateMeetingTypeResponses[keyof ApiCreateMeetingTypeResponses];

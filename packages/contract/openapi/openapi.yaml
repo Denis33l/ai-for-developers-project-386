@@ -17,8 +17,58 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HealthResponse'
+  /api/meeting-types:
+    get:
+      operationId: Api_listMeetingTypes
+      description: Публичный список типов встреч в порядке создания.
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MeetingType'
+    post:
+      operationId: Api_createMeetingType
+      description: Создаёт тип встречи.
+      parameters: []
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeetingType'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMeetingTypeRequest'
 components:
   schemas:
+    CreateMeetingTypeRequest:
+      type: object
+      required:
+        - title
+        - durationMinutes
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: 'Название типа встречи: 1–100 символов после удаления пробелов по краям.'
+        description:
+          type: string
+          maxLength: 500
+          description: 'Описание типа встречи: до 500 символов; если не задано, в ответе отсутствует.'
+        durationMinutes:
+          $ref: '#/components/schemas/MeetingDuration'
+          description: 'Длительность встречи в минутах: от 15 до 240, кратна 15.'
+      description: Данные для создания типа встречи.
     HealthResponse:
       type: object
       required:
@@ -28,3 +78,47 @@ components:
           type: string
           enum:
             - ok
+    MeetingDuration:
+      type: number
+      enum:
+        - 15
+        - 30
+        - 45
+        - 60
+        - 75
+        - 90
+        - 105
+        - 120
+        - 135
+        - 150
+        - 165
+        - 180
+        - 195
+        - 210
+        - 225
+        - 240
+      description: 'Допустимая длительность встречи в минутах: 15–240 с шагом 15.'
+    MeetingType:
+      type: object
+      required:
+        - id
+        - title
+        - durationMinutes
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Идентификатор типа встречи (UUID v4).
+        title:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Название типа встречи.
+        description:
+          type: string
+          maxLength: 500
+          description: Описание типа встречи.
+        durationMinutes:
+          $ref: '#/components/schemas/MeetingDuration'
+          description: 'Длительность встречи в минутах: от 15 до 240, кратна 15.'
+      description: 'Тип встречи: шаблон, который задаёт содержание и длительность встречи.'

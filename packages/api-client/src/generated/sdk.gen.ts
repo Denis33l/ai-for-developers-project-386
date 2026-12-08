@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ApiHealthData, ApiHealthResponses } from './types.gen';
+import type { ApiCreateMeetingTypeData, ApiCreateMeetingTypeResponses, ApiHealthData, ApiHealthResponses, ApiListMeetingTypesData, ApiListMeetingTypesResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -22,3 +22,20 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
  * Возвращает ok, когда API запущен и отвечает.
  */
 export const apiHealth = <ThrowOnError extends boolean = false>(options?: Options<ApiHealthData, ThrowOnError>): RequestResult<ApiHealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ApiHealthResponses, unknown, ThrowOnError>({ url: '/api/health', ...options });
+
+/**
+ * Публичный список типов встреч в порядке создания.
+ */
+export const apiListMeetingTypes = <ThrowOnError extends boolean = false>(options?: Options<ApiListMeetingTypesData, ThrowOnError>): RequestResult<ApiListMeetingTypesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ApiListMeetingTypesResponses, unknown, ThrowOnError>({ url: '/api/meeting-types', ...options });
+
+/**
+ * Создаёт тип встречи.
+ */
+export const apiCreateMeetingType = <ThrowOnError extends boolean = false>(options: Options<ApiCreateMeetingTypeData, ThrowOnError>): RequestResult<ApiCreateMeetingTypeResponses, unknown, ThrowOnError> => (options.client ?? client).post<ApiCreateMeetingTypeResponses, unknown, ThrowOnError>({
+    url: '/api/meeting-types',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});

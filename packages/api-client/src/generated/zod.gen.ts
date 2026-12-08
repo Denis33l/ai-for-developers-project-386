@@ -7,6 +7,59 @@ export const zHealthResponse = z.object({
 });
 
 /**
+ * Допустимая длительность встречи в минутах: 15–240 с шагом 15.
+ */
+export const zMeetingDuration = z.union([
+    z.literal(15),
+    z.literal(30),
+    z.literal(45),
+    z.literal(60),
+    z.literal(75),
+    z.literal(90),
+    z.literal(105),
+    z.literal(120),
+    z.literal(135),
+    z.literal(150),
+    z.literal(165),
+    z.literal(180),
+    z.literal(195),
+    z.literal(210),
+    z.literal(225),
+    z.literal(240)
+]);
+
+/**
+ * Данные для создания типа встречи.
+ */
+export const zCreateMeetingTypeRequest = z.object({
+    title: z.string().min(1).max(100),
+    description: z.string().max(500).optional(),
+    durationMinutes: zMeetingDuration
+});
+
+/**
+ * Тип встречи: шаблон, который задаёт содержание и длительность встречи.
+ */
+export const zMeetingType = z.object({
+    id: z.uuid(),
+    title: z.string().min(1).max(100),
+    description: z.string().max(500).optional(),
+    durationMinutes: zMeetingDuration
+});
+
+/**
  * The request has succeeded.
  */
 export const zApiHealthResponse = zHealthResponse;
+
+/**
+ * The request has succeeded.
+ */
+export const zApiListMeetingTypesResponse = z.array(zMeetingType);
+
+export const zApiCreateMeetingTypeBody = zCreateMeetingTypeRequest;
+
+/**
+ * The request has succeeded and a new resource has been created as a result.
+ */
+export const zApiCreateMeetingTypeResponse = zMeetingType;
