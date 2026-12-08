@@ -51,13 +51,9 @@ export function addCalendarDays(date: string, days: number): string {
   return formatCalendarDate(new Date(Date.UTC(year, month - 1, day + days)));
 }
 
-export function weekdayOf(date: string): number {
-  const { year, month, day } = parseCalendarDate(date);
-  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-}
-
 export function isWeekend(date: string): boolean {
-  const weekday = weekdayOf(date);
+  const { year, month, day } = parseCalendarDate(date);
+  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
   return weekday === 0 || weekday === 6;
 }
 

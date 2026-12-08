@@ -12,9 +12,7 @@ export function registerSlotRoutes(app: FastifyInstance, store: Store) {
   app.get<{ Params: SlotParams }>(
     "/api/meeting-types/:meetingTypeId/slots",
     async (request, reply) => {
-      const meetingType = store.meetingTypes.find(
-        (candidate) => candidate.id === request.params.meetingTypeId,
-      );
+      const meetingType = store.findMeetingType(request.params.meetingTypeId);
 
       if (!meetingType) {
         return reply.status(404).send(notFoundError());

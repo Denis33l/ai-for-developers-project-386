@@ -13,8 +13,16 @@ export type Booking = ReturnType<typeof zBooking.parse>;
 export type Store = {
   meetingTypes: MeetingType[];
   bookings: Booking[];
+  findMeetingType: (id: string) => MeetingType | undefined;
 };
 
 export function createStore(): Store {
-  return { meetingTypes: [], bookings: [] };
+  const meetingTypes: MeetingType[] = [];
+  const bookings: Booking[] = [];
+
+  return {
+    meetingTypes,
+    bookings,
+    findMeetingType: (id) => meetingTypes.find((candidate) => candidate.id === id),
+  };
 }

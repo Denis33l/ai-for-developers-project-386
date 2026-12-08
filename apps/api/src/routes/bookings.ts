@@ -25,9 +25,7 @@ export function registerBookingRoutes(app: FastifyInstance, store: Store) {
     }
 
     const input = parsed.value;
-    const meetingType = store.meetingTypes.find(
-      (candidate) => candidate.id === input.meetingTypeId,
-    );
+    const meetingType = store.findMeetingType(input.meetingTypeId);
 
     if (!meetingType) {
       return reply.status(404).send(notFoundError());
