@@ -10,9 +10,12 @@
 - Dev: `mise run dev` (API `:3000`, web `:5173`)
 - Dev status / logs / stop: `mise run dev:status`, `mise run dev:logs`, `mise run dev:stop`
 - All checks: `mise run check`
+- Lint: `mise run lint`
+- Typecheck: `mise run typecheck`
+- Tests: `mise run test`
+- Build: `mise run build`
 - Fix formatting and lint: `mise run check:fix`
 - Regenerate contract and SDK: `mise run generate`
-- API tests: `pnpm --filter @app/api test`
 
 ## Layout
 
@@ -28,6 +31,8 @@
 
 - Коммиты — Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`, `build:`, `ci:`. Сообщение в императиве, <= 72 символов.
 - Не редактируй `packages/contract/openapi/**` и `packages/api-client/src/generated/**` вручную. Меняй TypeSpec и запускай `mise run generate`.
+- Не редактируй `.github/workflows/hexlet-check.yml`.
+- TypeScript зафиксирован на 6.0.3: hey-api 0.99 несовместим с TypeScript 7.
 - Перед коммитом должен проходить `mise run check`.
 - Доменные правила живут в TypeSpec-контракте; сервер реализует контракт и проверяется тестами.
 - Окно записи: 14 дней с сегодня, `Europe/Moscow`, Пн–Пт 09:00–17:00, шаг 15 минут.
