@@ -8,6 +8,16 @@ import type { Booking, Store } from "../store.js";
 import { parseCreateBookingBody } from "../validation.js";
 
 export function registerBookingRoutes(app: FastifyInstance, store: Store) {
+  app.get("/api/bookings", async () => {
+    const nowMs = Date.now();
+
+    return store.bookings
+      .filter((booking) => new Date(booking.dateEnd).getTime() > nowMs)
+      .sort(
+        (left, right) => new Date(left.dateStart).getTime() - new Date(right.dateStart).getTime(),
+      );
+  });
+
   app.post("/api/bookings", async (request, reply) => {
     const parsed = parseCreateBookingBody(request.body);
     if (!parsed.ok) {
