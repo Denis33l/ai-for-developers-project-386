@@ -17,6 +17,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Booking'
+        '400':
+          description: Ошибка валидации запроса (400).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Ресурс не найден (404).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Слот недоступен (409).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
       requestBody:
         required: true
         content:
@@ -60,6 +78,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MeetingType'
+        '400':
+          description: Ошибка валидации запроса (400).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
       requestBody:
         required: true
         content:
@@ -86,6 +110,12 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DaySlots'
+        '404':
+          description: Ресурс не найден (404).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   schemas:
     Booking:
@@ -175,6 +205,40 @@ components:
             $ref: '#/components/schemas/Slot'
           description: Свободные слоты дня по возрастанию; может быть пустым.
       description: 'День календаря записи: дата в Europe/Moscow и свободные слоты дня.'
+    ErrorBody:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          $ref: '#/components/schemas/ErrorCode'
+          description: Стабильный машинный код ошибки.
+        message:
+          type: string
+          description: Русское сообщение для показа пользователю.
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationIssue'
+          description: Ошибки полей; только для кода validation_error.
+      description: 'Описание ошибки: код, сообщение и необязательные детали валидации.'
+    ErrorCode:
+      type: string
+      enum:
+        - validation_error
+        - not_found
+        - slot_not_available
+      description: Код ошибки API.
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorBody'
+          description: Описание ошибки.
+      description: Тело любой ошибки API.
     GuestData:
       type: object
       required:
@@ -278,3 +342,16 @@ components:
           format: date-time
           description: Конец слота, UTC; равен dateStart + durationMinutes.
       description: 'Свободный слот: полуинтервал [dateStart, dateEnd).'
+    ValidationIssue:
+      type: object
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+          description: Путь к полю, например guest.email.
+        message:
+          type: string
+          description: Сообщение об ошибке поля.
+      description: Ошибка одного поля запроса.

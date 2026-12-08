@@ -85,6 +85,39 @@ export type DaySlots = {
 };
 
 /**
+ * Описание ошибки: код, сообщение и необязательные детали валидации.
+ */
+export type ErrorBody = {
+    /**
+     * Стабильный машинный код ошибки.
+     */
+    code: ErrorCode;
+    /**
+     * Русское сообщение для показа пользователю.
+     */
+    message: string;
+    /**
+     * Ошибки полей; только для кода validation_error.
+     */
+    details?: Array<ValidationIssue>;
+};
+
+/**
+ * Код ошибки API.
+ */
+export type ErrorCode = 'validation_error' | 'not_found' | 'slot_not_available';
+
+/**
+ * Тело любой ошибки API.
+ */
+export type ErrorResponse = {
+    /**
+     * Описание ошибки.
+     */
+    error: ErrorBody;
+};
+
+/**
  * Данные Guest: имя, email и необязательный комментарий.
  */
 export type GuestData = {
@@ -161,12 +194,43 @@ export type Slot = {
     dateEnd: string;
 };
 
+/**
+ * Ошибка одного поля запроса.
+ */
+export type ValidationIssue = {
+    /**
+     * Путь к полю, например guest.email.
+     */
+    field: string;
+    /**
+     * Сообщение об ошибке поля.
+     */
+    message: string;
+};
+
 export type ApiCreateBookingData = {
     body: CreateBookingRequest;
     path?: never;
     query?: never;
     url: '/api/bookings';
 };
+
+export type ApiCreateBookingErrors = {
+    /**
+     * Ошибка валидации запроса (400).
+     */
+    400: ErrorResponse;
+    /**
+     * Ресурс не найден (404).
+     */
+    404: ErrorResponse;
+    /**
+     * Слот недоступен (409).
+     */
+    409: ErrorResponse;
+};
+
+export type ApiCreateBookingError = ApiCreateBookingErrors[keyof ApiCreateBookingErrors];
 
 export type ApiCreateBookingResponses = {
     /**
@@ -216,6 +280,15 @@ export type ApiCreateMeetingTypeData = {
     url: '/api/meeting-types';
 };
 
+export type ApiCreateMeetingTypeErrors = {
+    /**
+     * Ошибка валидации запроса (400).
+     */
+    400: ErrorResponse;
+};
+
+export type ApiCreateMeetingTypeError = ApiCreateMeetingTypeErrors[keyof ApiCreateMeetingTypeErrors];
+
 export type ApiCreateMeetingTypeResponses = {
     /**
      * The request has succeeded and a new resource has been created as a result.
@@ -233,6 +306,15 @@ export type ApiListSlotsData = {
     query?: never;
     url: '/api/meeting-types/{meetingTypeId}/slots';
 };
+
+export type ApiListSlotsErrors = {
+    /**
+     * Ресурс не найден (404).
+     */
+    404: ErrorResponse;
+};
+
+export type ApiListSlotsError = ApiListSlotsErrors[keyof ApiListSlotsErrors];
 
 export type ApiListSlotsResponses = {
     /**

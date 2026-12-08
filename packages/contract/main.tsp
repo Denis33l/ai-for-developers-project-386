@@ -25,12 +25,12 @@ namespace Api {
   op createMeetingType(@body body: CreateMeetingTypeRequest): {
     @statusCode statusCode: 201;
     @body body: MeetingType;
-  };
+  } | BadRequestResponse;
 
   @doc("Возвращает свободные слоты типа встречи на всё 14-дневное окно.")
   @get
   @route("/meeting-types/{meetingTypeId}/slots")
-  op listSlots(@path @format("uuid") meetingTypeId: string): DaySlots[];
+  op listSlots(@path @format("uuid") meetingTypeId: string): DaySlots[] | NotFoundResponse;
 
   @doc("Создаёт Booking: Guest занимает свободный Slot.")
   @post
@@ -38,7 +38,7 @@ namespace Api {
   op createBooking(@body body: CreateBookingRequest): {
     @statusCode statusCode: 201;
     @body body: Booking;
-  };
+  } | BadRequestResponse | NotFoundResponse | SlotUnavailableResponse;
 }
 
 @doc("Тип встречи: шаблон, который задаёт содержание и длительность встречи.")
@@ -153,6 +153,58 @@ model MeetingTypeRef {
 
   @doc("Название типа встречи.")
   title: string;
+}
+
+@doc("Тело любой ошибки API.")
+model ErrorResponse {
+  @doc("Описание ошибки.")
+  error: ErrorBody;
+}
+
+@doc("Описание ошибки: код, сообщение и необязательные детали валидации.")
+model ErrorBody {
+  @doc("Стабильный машинный код ошибки.")
+  code: ErrorCode;
+
+  @doc("Русское сообщение для показа пользователю.")
+  message: string;
+
+  @doc("Ошибки полей; только для кода validation_error.")
+  details?: ValidationIssue[];
+}
+
+@doc("Код ошибки API.")
+union ErrorCode {
+  validation_error: "validation_error",
+  not_found: "not_found",
+  slot_not_available: "slot_not_available",
+}
+
+@doc("Ошибка одного поля запроса.")
+model ValidationIssue {
+  @doc("Путь к полю, например guest.email.")
+  field: string;
+
+  @doc("Сообщение об ошибке поля.")
+  message: string;
+}
+
+@doc("Ошибка валидации запроса (400).")
+model BadRequestResponse {
+  @statusCode statusCode: 400;
+  @body body: ErrorResponse;
+}
+
+@doc("Ресурс не найден (404).")
+model NotFoundResponse {
+  @statusCode statusCode: 404;
+  @body body: ErrorResponse;
+}
+
+@doc("Слот недоступен (409).")
+model SlotUnavailableResponse {
+  @statusCode statusCode: 409;
+  @body body: ErrorResponse;
 }
 
 @doc("Допустимая длительность встречи в минутах: 15–240 с шагом 15.")

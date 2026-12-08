@@ -3,6 +3,15 @@
 import * as z from 'zod';
 
 /**
+ * Код ошибки API.
+ */
+export const zErrorCode = z.enum([
+    'validation_error',
+    'not_found',
+    'slot_not_available'
+]);
+
+/**
  * Данные Guest: имя, email и необязательный комментарий.
  */
 export const zGuestData = z.object({
@@ -99,6 +108,30 @@ export const zSlot = z.object({
 export const zDaySlots = z.object({
     date: z.iso.date(),
     slots: z.array(zSlot)
+});
+
+/**
+ * Ошибка одного поля запроса.
+ */
+export const zValidationIssue = z.object({
+    field: z.string(),
+    message: z.string()
+});
+
+/**
+ * Описание ошибки: код, сообщение и необязательные детали валидации.
+ */
+export const zErrorBody = z.object({
+    code: zErrorCode,
+    message: z.string(),
+    details: z.array(zValidationIssue).optional()
+});
+
+/**
+ * Тело любой ошибки API.
+ */
+export const zErrorResponse = z.object({
+    error: zErrorBody
 });
 
 export const zApiCreateBookingBody = zCreateBookingRequest;
