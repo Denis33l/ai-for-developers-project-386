@@ -7,6 +7,10 @@
     ".": {
       "types": "./src/index.ts",
       "import": "./src/index.ts"
+    },
+    "./zod": {
+      "types": "./src/generated/zod.gen.ts",
+      "import": "./src/generated/zod.gen.ts"
     }
   },
   "scripts": {
