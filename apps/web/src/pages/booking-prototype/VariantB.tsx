@@ -37,7 +37,7 @@ export function VariantB(props: VariantProps) {
         </div>
 
         {state === "loading" ? (
-          <div className="mt-8 grid gap-4 lg:grid-cols-[2fr_5fr_5fr]">
+          <div className="mt-8 grid gap-4 md:grid-cols-[2fr_5fr_5fr]">
             <Skeleton className="h-64" />
             <Skeleton className="h-64" />
             <Skeleton className="h-64" />
@@ -68,7 +68,7 @@ export function VariantB(props: VariantProps) {
         ) : null}
 
         {state !== "loading" && state !== "error" && state !== "emptyTypes" ? (
-          <div className="mt-8 grid gap-4 lg:grid-cols-[2fr_5fr_5fr]">
+          <div className="mt-8 grid gap-4 md:grid-cols-[2fr_5fr_5fr]">
             <section aria-label="Типы встреч" className="rounded-xl border p-3">
               <h2 className="px-1 text-sm font-medium text-muted-foreground">Типы встреч</h2>
               <div className="mt-2 space-y-2">
@@ -86,7 +86,7 @@ export function VariantB(props: VariantProps) {
                   >
                     <span className="block font-medium">{item.title}</span>
                     <span className="mt-0.5 block text-xs text-muted-foreground">
-                      {item.durationMinutes} мин · {item.description}
+                      {item.durationMinutes} мин
                     </span>
                   </button>
                 ))}

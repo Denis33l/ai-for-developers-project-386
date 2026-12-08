@@ -112,6 +112,12 @@ export function VariantC(props: VariantProps) {
               </div>
             ) : null}
 
+            {!type ? (
+              <p className="mt-3 text-sm text-muted-foreground">
+                Выберите тип встречи, чтобы увидеть свободные слоты.
+              </p>
+            ) : null}
+
             <div className="mt-4">
               {days.map((item) => {
                 const label = dayLabel(item.date);
@@ -130,7 +136,7 @@ export function VariantC(props: VariantProps) {
                     </h2>
                     <div className="flex flex-wrap gap-2">
                       {!type ? (
-                        <span className="text-sm text-muted-foreground">Выберите тип встречи</span>
+                        <span className="text-sm text-muted-foreground/40">—</span>
                       ) : starts.length === 0 ? (
                         <span className="text-sm text-muted-foreground/60">нет слотов</span>
                       ) : (
