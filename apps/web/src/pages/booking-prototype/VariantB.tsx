@@ -21,6 +21,7 @@ export function VariantB(props: VariantProps) {
   const days: DayFixture[] =
     state === "emptySlots" ? props.days.map((item) => ({ ...item, slots: [] })) : props.days;
   const slots = type && day ? freeSlots(day, type) : [];
+  const bookingLabel = booking ? dayLabel(booking.date) : null;
 
   return (
     <div className="min-h-screen bg-background pb-24">
@@ -33,8 +34,29 @@ export function VariantB(props: VariantProps) {
               Выберите тип встречи, день и время в одной панели.
             </p>
           </div>
-          {booking ? <span className="text-sm text-emerald-700">Запись подтверждена</span> : null}
         </div>
+
+        {state === "success" && booking && bookingLabel ? (
+          <div
+            className="mt-6 flex items-start gap-4 rounded-xl border border-emerald-600/40 bg-emerald-50 p-5"
+            role="status"
+          >
+            <span
+              aria-hidden
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-emerald-600 text-xl font-semibold text-white"
+            >
+              ✓
+            </span>
+            <div className="min-w-0">
+              <p className="text-xl font-semibold text-emerald-950">Запись подтверждена</p>
+              <p className="mt-1 text-sm text-emerald-900/80">
+                {booking.typeTitle} · {bookingLabel.weekday}, {bookingLabel.day}{" "}
+                {bookingLabel.month}, {slotRange(booking.start, booking.durationMinutes)}
+              </p>
+              <p className="mt-1 text-sm text-emerald-900/70">Детали записи — в панели справа.</p>
+            </div>
+          </div>
+        ) : null}
 
         {state === "loading" ? (
           <div className="mt-8 grid gap-4 md:grid-cols-[2fr_5fr_5fr]">
@@ -265,8 +287,16 @@ function Confirmation({
 
   return (
     <div className="flex h-full flex-col">
-      <p className="text-xs font-medium uppercase tracking-wide text-emerald-700">Подтверждено</p>
-      <h2 className="mt-1 text-xl font-semibold">{booking.typeTitle}</h2>
+      <p className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
+        <span
+          aria-hidden
+          className="grid size-5 place-items-center rounded-full bg-emerald-600 text-[11px] text-white"
+        >
+          ✓
+        </span>
+        Детали записи
+      </p>
+      <h2 className="mt-2 text-xl font-semibold">{booking.typeTitle}</h2>
       <p className="mt-1 text-sm">
         {label.weekday}, {label.day} {label.month} ·{" "}
         {slotRange(booking.start, booking.durationMinutes)}
