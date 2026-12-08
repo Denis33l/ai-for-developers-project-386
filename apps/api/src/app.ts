@@ -1,6 +1,7 @@
 import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
 
 import { validationError } from "./errors.js";
+import { registerBookingRoutes } from "./routes/bookings.js";
 import { registerMeetingTypeRoutes } from "./routes/meeting-types.js";
 import { registerSlotRoutes } from "./routes/slots.js";
 import { createStore } from "./store.js";
@@ -25,6 +26,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
 
   registerMeetingTypeRoutes(app, store);
   registerSlotRoutes(app, store);
+  registerBookingRoutes(app, store);
 
   return app;
 }

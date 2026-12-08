@@ -24,6 +24,27 @@ function overlapsBooking(startMs: number, endMs: number, bookings: readonly Book
   });
 }
 
+export function findFreeSlot(
+  meetingType: MeetingType,
+  bookings: readonly Booking[],
+  now: Date,
+  dateStart: string,
+): Slot | null {
+  const targetMs = new Date(dateStart).getTime();
+
+  for (const day of calculateSlots(meetingType, bookings, now)) {
+    const slot = day.slots.find(
+      (candidate) => new Date(candidate.dateStart).getTime() === targetMs,
+    );
+
+    if (slot) {
+      return slot;
+    }
+  }
+
+  return null;
+}
+
 export function calculateSlots(
   meetingType: MeetingType,
   bookings: readonly Booking[],

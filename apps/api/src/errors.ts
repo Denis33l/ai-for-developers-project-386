@@ -5,12 +5,23 @@ export type ValidationIssue = ReturnType<typeof zValidationIssue.parse>;
 
 export const VALIDATION_MESSAGE = "Проверьте заполнение формы";
 export const NOT_FOUND_MESSAGE = "Тип встречи не найден";
+export const SLOT_UNAVAILABLE_MESSAGE =
+  "Это время уже недоступно. Обновите список слотов и выберите другое.";
 
 export function notFoundError(): ErrorResponse {
   return {
     error: {
       code: "not_found",
       message: NOT_FOUND_MESSAGE,
+    },
+  };
+}
+
+export function slotUnavailableError(): ErrorResponse {
+  return {
+    error: {
+      code: "slot_not_available",
+      message: SLOT_UNAVAILABLE_MESSAGE,
     },
   };
 }

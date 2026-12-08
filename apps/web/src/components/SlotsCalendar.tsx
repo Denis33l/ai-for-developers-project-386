@@ -10,16 +10,21 @@ import { useSlots } from "@/queries/slots";
 
 type SlotsCalendarProps = {
   meetingTypeId: string;
+  onSelectSlot?: (slot: Slot | null) => void;
+  selectedSlotStart?: string | null;
 };
 
 function dayHint(date: string): string {
   return isWeekendDate(date) ? "Выходной день" : "Нет свободных слотов";
 }
 
-export function SlotsCalendar({ meetingTypeId }: SlotsCalendarProps) {
+export function SlotsCalendar({
+  meetingTypeId,
+  onSelectSlot,
+  selectedSlotStart = null,
+}: SlotsCalendarProps) {
   const query = useSlots(meetingTypeId);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
-  const [selectedSlotStart, setSelectedSlotStart] = useState<string | null>(null);
 
   if (query.isPending) {
     return <LoadingSkeleton label="Загрузка слотов…" />;
@@ -67,7 +72,7 @@ export function SlotsCalendar({ meetingTypeId }: SlotsCalendarProps) {
                 disabled={disabled}
                 onClick={() => {
                   setSelectedDate(day.date);
-                  setSelectedSlotStart(null);
+                  onSelectSlot?.(null);
                 }}
                 title={disabled ? dayHint(day.date) : undefined}
                 type="button"
@@ -95,7 +100,7 @@ export function SlotsCalendar({ meetingTypeId }: SlotsCalendarProps) {
                       selected && "border-primary ring-2 ring-primary/30",
                     )}
                     onClick={() => {
-                      setSelectedSlotStart(slot.dateStart);
+                      onSelectSlot?.(slot);
                     }}
                     title={`${formatMoscowTime(slot.dateStart)}–${formatMoscowTime(slot.dateEnd)}`}
                     type="button"
