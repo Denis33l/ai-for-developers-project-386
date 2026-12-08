@@ -2,6 +2,24 @@
 
 import * as z from 'zod';
 
+/**
+ * Данные Guest: имя, email и необязательный комментарий.
+ */
+export const zGuestData = z.object({
+    name: z.string().min(1).max(100),
+    email: z.email().max(254),
+    comment: z.string().max(500).optional()
+});
+
+/**
+ * Запрос на создание Booking.
+ */
+export const zCreateBookingRequest = z.object({
+    meetingTypeId: z.uuid(),
+    dateStart: z.iso.datetime(),
+    guest: zGuestData
+});
+
 export const zHealthResponse = z.object({
     status: z.enum(['ok'])
 });
@@ -48,11 +66,31 @@ export const zMeetingType = z.object({
 });
 
 /**
- * Свободный слот: полуинтервал [start, end).
+ * Краткие сведения о типе встречи внутри Booking.
+ */
+export const zMeetingTypeRef = z.object({
+    id: z.uuid(),
+    title: z.string()
+});
+
+/**
+ * Booking: запись Guest на Meeting Type в конкретный Slot.
+ */
+export const zBooking = z.object({
+    id: z.uuid(),
+    meetingType: zMeetingTypeRef,
+    dateStart: z.iso.datetime(),
+    dateEnd: z.iso.datetime(),
+    guest: zGuestData,
+    createdAt: z.iso.datetime()
+});
+
+/**
+ * Свободный слот: полуинтервал [dateStart, dateEnd).
  */
 export const zSlot = z.object({
-    start: z.iso.datetime(),
-    end: z.iso.datetime()
+    dateStart: z.iso.datetime(),
+    dateEnd: z.iso.datetime()
 });
 
 /**
@@ -62,6 +100,13 @@ export const zDaySlots = z.object({
     date: z.iso.date(),
     slots: z.array(zSlot)
 });
+
+export const zApiCreateBookingBody = zCreateBookingRequest;
+
+/**
+ * The request has succeeded and a new resource has been created as a result.
+ */
+export const zApiCreateBookingResponse = zBooking;
 
 /**
  * The request has succeeded.

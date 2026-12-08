@@ -5,6 +5,24 @@ info:
   version: 0.0.0
 tags: []
 paths:
+  /api/bookings:
+    post:
+      operationId: Api_createBooking
+      description: 'Создаёт Booking: Guest занимает свободный Slot.'
+      parameters: []
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBookingRequest'
   /api/health:
     get:
       operationId: Api_health
@@ -70,6 +88,58 @@ paths:
                   $ref: '#/components/schemas/DaySlots'
 components:
   schemas:
+    Booking:
+      type: object
+      required:
+        - id
+        - meetingType
+        - dateStart
+        - dateEnd
+        - guest
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Идентификатор брони (UUID v4).
+        meetingType:
+          $ref: '#/components/schemas/MeetingTypeRef'
+          description: Тип встречи, на который записан Guest.
+        dateStart:
+          type: string
+          format: date-time
+          description: Начало слота, UTC.
+        dateEnd:
+          type: string
+          format: date-time
+          description: Конец слота, UTC; равен dateStart + durationMinutes.
+        guest:
+          $ref: '#/components/schemas/GuestData'
+          description: Данные Guest.
+        createdAt:
+          type: string
+          format: date-time
+          description: Момент создания брони, UTC.
+      description: 'Booking: запись Guest на Meeting Type в конкретный Slot.'
+    CreateBookingRequest:
+      type: object
+      required:
+        - meetingTypeId
+        - dateStart
+        - guest
+      properties:
+        meetingTypeId:
+          type: string
+          format: uuid
+          description: Идентификатор типа встречи.
+        dateStart:
+          type: string
+          format: date-time
+          description: Начало слота, UTC; обязано совпасть со стартом свободного слота.
+        guest:
+          $ref: '#/components/schemas/GuestData'
+          description: Данные Guest.
+      description: Запрос на создание Booking.
     CreateMeetingTypeRequest:
       type: object
       required:
@@ -105,6 +175,27 @@ components:
             $ref: '#/components/schemas/Slot'
           description: Свободные слоты дня по возрастанию; может быть пустым.
       description: 'День календаря записи: дата в Europe/Moscow и свободные слоты дня.'
+    GuestData:
+      type: object
+      required:
+        - name
+        - email
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: 'Имя: 1–100 символов после удаления пробелов по краям.'
+        email:
+          type: string
+          maxLength: 254
+          format: email
+          description: 'Email: валидный адрес до 254 символов; регистр сохраняется.'
+        comment:
+          type: string
+          maxLength: 500
+          description: 'Комментарий: до 500 символов; если пуст, в ответе отсутствует.'
+      description: 'Данные Guest: имя, email и необязательный комментарий.'
     HealthResponse:
       type: object
       required:
@@ -158,18 +249,32 @@ components:
           $ref: '#/components/schemas/MeetingDuration'
           description: 'Длительность встречи в минутах: от 15 до 240, кратна 15.'
       description: 'Тип встречи: шаблон, который задаёт содержание и длительность встречи.'
+    MeetingTypeRef:
+      type: object
+      required:
+        - id
+        - title
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Идентификатор типа встречи.
+        title:
+          type: string
+          description: Название типа встречи.
+      description: Краткие сведения о типе встречи внутри Booking.
     Slot:
       type: object
       required:
-        - start
-        - end
+        - dateStart
+        - dateEnd
       properties:
-        start:
+        dateStart:
           type: string
           format: date-time
           description: Начало слота, UTC.
-        end:
+        dateEnd:
           type: string
           format: date-time
-          description: Конец слота, UTC; равен start + durationMinutes.
-      description: 'Свободный слот: полуинтервал [start, end).'
+          description: Конец слота, UTC; равен dateStart + durationMinutes.
+      description: 'Свободный слот: полуинтервал [dateStart, dateEnd).'

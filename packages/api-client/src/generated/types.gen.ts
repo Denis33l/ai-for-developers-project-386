@@ -5,6 +5,54 @@ export type ClientOptions = {
 };
 
 /**
+ * Booking: запись Guest на Meeting Type в конкретный Slot.
+ */
+export type Booking = {
+    /**
+     * Идентификатор брони (UUID v4).
+     */
+    id: string;
+    /**
+     * Тип встречи, на который записан Guest.
+     */
+    meetingType: MeetingTypeRef;
+    /**
+     * Начало слота, UTC.
+     */
+    dateStart: string;
+    /**
+     * Конец слота, UTC; равен dateStart + durationMinutes.
+     */
+    dateEnd: string;
+    /**
+     * Данные Guest.
+     */
+    guest: GuestData;
+    /**
+     * Момент создания брони, UTC.
+     */
+    createdAt: string;
+};
+
+/**
+ * Запрос на создание Booking.
+ */
+export type CreateBookingRequest = {
+    /**
+     * Идентификатор типа встречи.
+     */
+    meetingTypeId: string;
+    /**
+     * Начало слота, UTC; обязано совпасть со стартом свободного слота.
+     */
+    dateStart: string;
+    /**
+     * Данные Guest.
+     */
+    guest: GuestData;
+};
+
+/**
  * Данные для создания типа встречи.
  */
 export type CreateMeetingTypeRequest = {
@@ -34,6 +82,24 @@ export type DaySlots = {
      * Свободные слоты дня по возрастанию; может быть пустым.
      */
     slots: Array<Slot>;
+};
+
+/**
+ * Данные Guest: имя, email и необязательный комментарий.
+ */
+export type GuestData = {
+    /**
+     * Имя: 1–100 символов после удаления пробелов по краям.
+     */
+    name: string;
+    /**
+     * Email: валидный адрес до 254 символов; регистр сохраняется.
+     */
+    email: string;
+    /**
+     * Комментарий: до 500 символов; если пуст, в ответе отсутствует.
+     */
+    comment?: string;
 };
 
 export type HealthResponse = {
@@ -68,18 +134,48 @@ export type MeetingType = {
 };
 
 /**
- * Свободный слот: полуинтервал [start, end).
+ * Краткие сведения о типе встречи внутри Booking.
+ */
+export type MeetingTypeRef = {
+    /**
+     * Идентификатор типа встречи.
+     */
+    id: string;
+    /**
+     * Название типа встречи.
+     */
+    title: string;
+};
+
+/**
+ * Свободный слот: полуинтервал [dateStart, dateEnd).
  */
 export type Slot = {
     /**
      * Начало слота, UTC.
      */
-    start: string;
+    dateStart: string;
     /**
-     * Конец слота, UTC; равен start + durationMinutes.
+     * Конец слота, UTC; равен dateStart + durationMinutes.
      */
-    end: string;
+    dateEnd: string;
 };
+
+export type ApiCreateBookingData = {
+    body: CreateBookingRequest;
+    path?: never;
+    query?: never;
+    url: '/api/bookings';
+};
+
+export type ApiCreateBookingResponses = {
+    /**
+     * The request has succeeded and a new resource has been created as a result.
+     */
+    201: Booking;
+};
+
+export type ApiCreateBookingResponse = ApiCreateBookingResponses[keyof ApiCreateBookingResponses];
 
 export type ApiHealthData = {
     body?: never;

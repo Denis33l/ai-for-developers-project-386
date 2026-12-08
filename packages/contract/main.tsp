@@ -31,6 +31,14 @@ namespace Api {
   @get
   @route("/meeting-types/{meetingTypeId}/slots")
   op listSlots(@path @format("uuid") meetingTypeId: string): DaySlots[];
+
+  @doc("Создаёт Booking: Guest занимает свободный Slot.")
+  @post
+  @route("/bookings")
+  op createBooking(@body body: CreateBookingRequest): {
+    @statusCode statusCode: 201;
+    @body body: Booking;
+  };
 }
 
 @doc("Тип встречи: шаблон, который задаёт содержание и длительность встречи.")
@@ -76,13 +84,75 @@ model DaySlots {
   slots: Slot[];
 }
 
-@doc("Свободный слот: полуинтервал [start, end).")
+@doc("Свободный слот: полуинтервал [dateStart, dateEnd).")
 model Slot {
   @doc("Начало слота, UTC.")
-  start: utcDateTime;
+  dateStart: utcDateTime;
 
-  @doc("Конец слота, UTC; равен start + durationMinutes.")
-  end: utcDateTime;
+  @doc("Конец слота, UTC; равен dateStart + durationMinutes.")
+  dateEnd: utcDateTime;
+}
+
+@doc("Запрос на создание Booking.")
+model CreateBookingRequest {
+  @doc("Идентификатор типа встречи.")
+  @format("uuid")
+  meetingTypeId: string;
+
+  @doc("Начало слота, UTC; обязано совпасть со стартом свободного слота.")
+  dateStart: utcDateTime;
+
+  @doc("Данные Guest.")
+  guest: GuestData;
+}
+
+@doc("Данные Guest: имя, email и необязательный комментарий.")
+model GuestData {
+  @doc("Имя: 1–100 символов после удаления пробелов по краям.")
+  @minLength(1)
+  @maxLength(100)
+  name: string;
+
+  @doc("Email: валидный адрес до 254 символов; регистр сохраняется.")
+  @maxLength(254)
+  @format("email")
+  email: string;
+
+  @doc("Комментарий: до 500 символов; если пуст, в ответе отсутствует.")
+  @maxLength(500)
+  comment?: string;
+}
+
+@doc("Booking: запись Guest на Meeting Type в конкретный Slot.")
+model Booking {
+  @doc("Идентификатор брони (UUID v4).")
+  @format("uuid")
+  id: string;
+
+  @doc("Тип встречи, на который записан Guest.")
+  meetingType: MeetingTypeRef;
+
+  @doc("Начало слота, UTC.")
+  dateStart: utcDateTime;
+
+  @doc("Конец слота, UTC; равен dateStart + durationMinutes.")
+  dateEnd: utcDateTime;
+
+  @doc("Данные Guest.")
+  guest: GuestData;
+
+  @doc("Момент создания брони, UTC.")
+  createdAt: utcDateTime;
+}
+
+@doc("Краткие сведения о типе встречи внутри Booking.")
+model MeetingTypeRef {
+  @doc("Идентификатор типа встречи.")
+  @format("uuid")
+  id: string;
+
+  @doc("Название типа встречи.")
+  title: string;
 }
 
 @doc("Допустимая длительность встречи в минутах: 15–240 с шагом 15.")
