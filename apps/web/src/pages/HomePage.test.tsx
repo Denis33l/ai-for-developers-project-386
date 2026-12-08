@@ -1,16 +1,13 @@
-import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+
+import { renderWithRouter } from "@/test/render";
 
 import { HomePage } from "./HomePage";
 
 describe("HomePage", () => {
   it("explains the service and links to the booking and admin pages", () => {
-    render(
-      <MemoryRouter>
-        <HomePage />
-      </MemoryRouter>,
-    );
+    renderWithRouter(<HomePage />);
 
     expect(screen.getByRole("heading", { level: 1, name: "Запись на звонок" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Как это работает" })).toBeInTheDocument();
