@@ -1,6 +1,7 @@
 import {
   zApiCreateBookingResponse,
   zApiCreateMeetingTypeResponse,
+  zApiListBookingsResponse,
   zApiListSlotsResponse,
   zErrorResponse,
 } from "@app/api-client/zod";
@@ -392,5 +393,46 @@ describe("POST /api/bookings", () => {
     const starts = days.flatMap((day) => day.slots.map((slot) => slot.dateStart));
     expect(starts).not.toContain(TOMORROW_START);
     expect(starts).toContain("2026-12-08T06:30:00.000Z");
+  });
+});
+
+describe("GET /api/bookings", () => {
+  function listBookings() {
+    return app.inject({
+      method: "GET",
+      url: "/api/bookings",
+    });
+  }
+
+  it("returns an empty list when there are no bookings", async () => {
+    const response = await listBookings();
+
+    expect(response.statusCode).toBe(200);
+    expect(zApiListBookingsResponse.parse(response.json())).toEqual([]);
+  });
+
+  it("returns future and ongoing bookings sorted by start without past ones", async () => {
+    const meetingType = await createMeetingType();
+    const laterStart = "2026-12-09T06:00:00.000Z";
+    const pastStart = "2026-12-08T06:00:00.000Z";
+    const ongoingStart = "2026-12-08T07:00:00.000Z";
+
+    expect((await bookSlot(meetingType.id, laterStart)).statusCode).toBe(201);
+    expect((await bookSlot(meetingType.id, pastStart)).statusCode).toBe(201);
+    expect((await bookSlot(meetingType.id, ongoingStart)).statusCode).toBe(201);
+
+    vi.setSystemTime(new Date("2026-12-08T07:10:00.000Z"));
+
+    const response = await listBookings();
+
+    expect(response.statusCode).toBe(200);
+    const bookings = zApiListBookingsResponse.parse(response.json());
+    expect(bookings.map((booking) => booking.dateStart)).toEqual([ongoingStart, laterStart]);
+    expect(bookings[0]).toMatchObject({
+      meetingType: { id: meetingType.id, title: "Консультация" },
+      dateStart: ongoingStart,
+      dateEnd: "2026-12-08T07:30:00.000Z",
+      guest: { name: "Анна", email: "anna@example.com" },
+    });
   });
 });
