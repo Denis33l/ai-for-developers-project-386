@@ -20,7 +20,7 @@ _Avoid_: Event Type, Appointment Type, тип события, услуга
 
 **Slot**:
 Промежуток времени, который **Guest** может занять, создав **Booking**.
-_Avoid_: Time Slot, интервал, таймслот, окно
+_Avoid_: Time Slot, интервал, таймслот
 
 **Booking**:
 Запись **Guest** на **Meeting Type** в конкретный **Slot**.
@@ -41,5 +41,5 @@ _Avoid_: Landing Page, лендинг, маркетинговая страниц
 _Avoid_: Order Page, Checkout
 
 **Admin Page**:
-Страница **Administrator** для управления **Meeting Type** и просмотра предстоящих **Booking**.
+Страница **Administrator** для управления **Meeting Type** и просмотра предстоящих **Booking**. В интерфейсе — «Админка».
 _Avoid_: Dashboard, admin panel, панель управления

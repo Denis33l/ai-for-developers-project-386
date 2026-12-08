@@ -7,16 +7,16 @@
 Учебный проект Хекслета: https://ru.hexlet.io/programs/ai-for-developers
 Как это должно работать: https://files.hexlet.app/a/2ipc5m
 
-> Статус: собран каркас — TypeSpec → OpenAPI → SDK, Fastify, React + Vite, Vitest, Oxlint/oxfmt, mise, hk и CI. Функциональность бронирования — следующий шаг.
+> Статус: собран каркас — TypeSpec → OpenAPI → SDK, Fastify, React + Vite, Vitest, Oxlint/oxfmt, mise, hk и CI. Главная страница ведёт на заглушки записи и админки; функциональность бронирования — следующий шаг.
 
 ## Стек
 
 - **Контракт:** TypeSpec, OpenAPI-спецификация генерируется через `@typespec/openapi3`.
 - **Клиент:** `@hey-api/openapi-ts` — TypeScript SDK и Zod-схемы из OpenAPI; на фронтенде используется TanStack Query.
 - **Бэкенд:** Node.js + Fastify + TypeScript; данные хранятся в памяти процесса.
-- **Фронтенд:** React + Vite + TypeScript, TanStack Query, Tailwind CSS + shadcn/ui; React Router — с первой фичей.
+- **Фронтенд:** React + Vite + TypeScript, TanStack Query, Tailwind CSS + shadcn/ui; React Router — маршруты главной, записи и админки.
 - **Даты:** `date-fns` + `date-fns-tz` — при реализации календаря.
-- **Тесты:** Vitest; сейчас один дымовой тест, который поднимает Fastify и проверяет ответ.
+- **Тесты:** Vitest; API проверяется дымовым тестом через Fastify, веб — компонентными тестами React Testing Library.
 - **Монорепо:** pnpm workspaces: `packages/contract`, `packages/api-client`, `apps/api`, `apps/web`.
 
 ## Сценарий
@@ -89,6 +89,8 @@
 │  ├─ contract/          # TypeSpec + openapi/openapi.yaml
 │  └─ api-client/        # сгенерированные types, SDK и Zod-схемы
 ├─ .github/workflows/ci.yml
+├─ docs/adr/              # записанные решения
+├─ GLOSSARY.md            # словарь домена
 ├─ mise.toml
 ├─ hk.pkl
 └─ AGENTS.md
