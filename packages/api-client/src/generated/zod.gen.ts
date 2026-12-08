@@ -48,6 +48,22 @@ export const zMeetingType = z.object({
 });
 
 /**
+ * Свободный слот: полуинтервал [start, end).
+ */
+export const zSlot = z.object({
+    start: z.iso.datetime(),
+    end: z.iso.datetime()
+});
+
+/**
+ * День календаря записи: дата в Europe/Moscow и свободные слоты дня.
+ */
+export const zDaySlots = z.object({
+    date: z.iso.date(),
+    slots: z.array(zSlot)
+});
+
+/**
  * The request has succeeded.
  */
 export const zApiHealthResponse = zHealthResponse;
@@ -63,3 +79,12 @@ export const zApiCreateMeetingTypeBody = zCreateMeetingTypeRequest;
  * The request has succeeded and a new resource has been created as a result.
  */
 export const zApiCreateMeetingTypeResponse = zMeetingType;
+
+export const zApiListSlotsPath = z.object({
+    meetingTypeId: z.uuid()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zApiListSlotsResponse = z.array(zDaySlots);

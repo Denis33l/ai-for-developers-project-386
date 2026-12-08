@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ApiCreateMeetingTypeData, ApiCreateMeetingTypeResponses, ApiHealthData, ApiHealthResponses, ApiListMeetingTypesData, ApiListMeetingTypesResponses } from './types.gen';
+import type { ApiCreateMeetingTypeData, ApiCreateMeetingTypeResponses, ApiHealthData, ApiHealthResponses, ApiListMeetingTypesData, ApiListMeetingTypesResponses, ApiListSlotsData, ApiListSlotsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -39,3 +39,8 @@ export const apiCreateMeetingType = <ThrowOnError extends boolean = false>(optio
         ...options.headers
     }
 });
+
+/**
+ * Возвращает свободные слоты типа встречи на всё 14-дневное окно.
+ */
+export const apiListSlots = <ThrowOnError extends boolean = false>(options: Options<ApiListSlotsData, ThrowOnError>): RequestResult<ApiListSlotsResponses, unknown, ThrowOnError> => (options.client ?? client).get<ApiListSlotsResponses, unknown, ThrowOnError>({ url: '/api/meeting-types/{meetingTypeId}/slots', ...options });

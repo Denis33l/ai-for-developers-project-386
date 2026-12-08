@@ -22,6 +22,20 @@ export type CreateMeetingTypeRequest = {
     durationMinutes: MeetingDuration;
 };
 
+/**
+ * День календаря записи: дата в Europe/Moscow и свободные слоты дня.
+ */
+export type DaySlots = {
+    /**
+     * Дата в часовом поясе Europe/Moscow.
+     */
+    date: string;
+    /**
+     * Свободные слоты дня по возрастанию; может быть пустым.
+     */
+    slots: Array<Slot>;
+};
+
 export type HealthResponse = {
     status: 'ok';
 };
@@ -51,6 +65,20 @@ export type MeetingType = {
      * Длительность встречи в минутах: от 15 до 240, кратна 15.
      */
     durationMinutes: MeetingDuration;
+};
+
+/**
+ * Свободный слот: полуинтервал [start, end).
+ */
+export type Slot = {
+    /**
+     * Начало слота, UTC.
+     */
+    start: string;
+    /**
+     * Конец слота, UTC; равен start + durationMinutes.
+     */
+    end: string;
 };
 
 export type ApiHealthData = {
@@ -100,3 +128,21 @@ export type ApiCreateMeetingTypeResponses = {
 };
 
 export type ApiCreateMeetingTypeResponse = ApiCreateMeetingTypeResponses[keyof ApiCreateMeetingTypeResponses];
+
+export type ApiListSlotsData = {
+    body?: never;
+    path: {
+        meetingTypeId: string;
+    };
+    query?: never;
+    url: '/api/meeting-types/{meetingTypeId}/slots';
+};
+
+export type ApiListSlotsResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: Array<DaySlots>;
+};
+
+export type ApiListSlotsResponse = ApiListSlotsResponses[keyof ApiListSlotsResponses];

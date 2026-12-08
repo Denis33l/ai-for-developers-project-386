@@ -26,6 +26,11 @@ namespace Api {
     @statusCode statusCode: 201;
     @body body: MeetingType;
   };
+
+  @doc("Возвращает свободные слоты типа встречи на всё 14-дневное окно.")
+  @get
+  @route("/meeting-types/{meetingTypeId}/slots")
+  op listSlots(@path @format("uuid") meetingTypeId: string): DaySlots[];
 }
 
 @doc("Тип встречи: шаблон, который задаёт содержание и длительность встречи.")
@@ -60,6 +65,24 @@ model CreateMeetingTypeRequest {
 
   @doc("Длительность встречи в минутах: от 15 до 240, кратна 15.")
   durationMinutes: MeetingDuration;
+}
+
+@doc("День календаря записи: дата в Europe/Moscow и свободные слоты дня.")
+model DaySlots {
+  @doc("Дата в часовом поясе Europe/Moscow.")
+  date: plainDate;
+
+  @doc("Свободные слоты дня по возрастанию; может быть пустым.")
+  slots: Slot[];
+}
+
+@doc("Свободный слот: полуинтервал [start, end).")
+model Slot {
+  @doc("Начало слота, UTC.")
+  start: utcDateTime;
+
+  @doc("Конец слота, UTC; равен start + durationMinutes.")
+  end: utcDateTime;
 }
 
 @doc("Допустимая длительность встречи в минутах: 15–240 с шагом 15.")
