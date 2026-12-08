@@ -2,6 +2,7 @@ import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
 
 import { validationError } from "./errors.js";
 import { registerMeetingTypeRoutes } from "./routes/meeting-types.js";
+import { registerSlotRoutes } from "./routes/slots.js";
 import { createStore } from "./store.js";
 
 export type BuildAppOptions = {
@@ -23,6 +24,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   app.get("/api/health", async () => ({ status: "ok" as const }));
 
   registerMeetingTypeRoutes(app, store);
+  registerSlotRoutes(app, store);
 
   return app;
 }

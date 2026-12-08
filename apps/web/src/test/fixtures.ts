@@ -1,4 +1,4 @@
-import type { MeetingType } from "@app/api-client";
+import type { DaySlots, MeetingType, Slot } from "@app/api-client";
 
 export function makeMeetingType(overrides: Partial<MeetingType> = {}): MeetingType {
   return {
@@ -7,4 +7,15 @@ export function makeMeetingType(overrides: Partial<MeetingType> = {}): MeetingTy
     durationMinutes: 30,
     ...overrides,
   };
+}
+
+export function makeSlot(dateStart: string, durationMinutes = 30): Slot {
+  return {
+    dateStart,
+    dateEnd: new Date(new Date(dateStart).getTime() + durationMinutes * 60_000).toISOString(),
+  };
+}
+
+export function makeDaySlots(date: string, slots: Slot[] = []): DaySlots {
+  return { date, slots };
 }
