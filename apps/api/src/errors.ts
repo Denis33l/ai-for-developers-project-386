@@ -7,6 +7,16 @@ export const VALIDATION_MESSAGE = "Проверьте заполнение фо�
 export const NOT_FOUND_MESSAGE = "Тип встречи не найден";
 export const SLOT_UNAVAILABLE_MESSAGE =
   "Это время уже недоступно. Обновите список слотов и выберите другое.";
+export const ROUTE_NOT_FOUND_MESSAGE = "Маршрут не найден";
+
+export function routeNotFoundError(): ErrorResponse {
+  return {
+    error: {
+      code: "not_found",
+      message: ROUTE_NOT_FOUND_MESSAGE,
+    },
+  };
+}
 
 export function notFoundError(): ErrorResponse {
   return {

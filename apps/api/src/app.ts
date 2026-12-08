@@ -1,6 +1,6 @@
 import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
 
-import { validationError } from "./errors.js";
+import { routeNotFoundError, validationError } from "./errors.js";
 import { registerBookingRoutes } from "./routes/bookings.js";
 import { registerMeetingTypeRoutes } from "./routes/meeting-types.js";
 import { registerSlotRoutes } from "./routes/slots.js";
@@ -20,6 +20,10 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     }
 
     return reply.send(error);
+  });
+
+  app.setNotFoundHandler((_request, reply) => {
+    return reply.status(404).send(routeNotFoundError());
   });
 
   app.get("/api/health", async () => ({ status: "ok" as const }));
