@@ -39,6 +39,11 @@ namespace Api {
     @statusCode statusCode: 201;
     @body body: Booking;
   } | BadRequestResponse | NotFoundResponse | SlotUnavailableResponse;
+
+  @doc("Возвращает идущие и предстоящие Booking всех типов встреч по возрастанию начала.")
+  @get
+  @route("/bookings")
+  op listBookings(): Booking[];
 }
 
 @doc("Тип встречи: шаблон, который задаёт содержание и длительность встречи.")

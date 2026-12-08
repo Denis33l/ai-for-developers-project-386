@@ -208,6 +208,22 @@ export type ValidationIssue = {
     message: string;
 };
 
+export type ApiListBookingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/bookings';
+};
+
+export type ApiListBookingsResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: Array<Booking>;
+};
+
+export type ApiListBookingsResponse = ApiListBookingsResponses[keyof ApiListBookingsResponses];
+
 export type ApiCreateBookingData = {
     body: CreateBookingRequest;
     path?: never;

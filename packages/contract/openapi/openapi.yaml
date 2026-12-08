@@ -41,6 +41,19 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateBookingRequest'
+    get:
+      operationId: Api_listBookings
+      description: Возвращает идущие и предстоящие Booking всех типов встреч по возрастанию начала.
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
   /api/health:
     get:
       operationId: Api_health

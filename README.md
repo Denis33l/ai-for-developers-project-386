@@ -89,6 +89,14 @@
 - Ответ `201` — Booking: `{ id, meetingType: { id, title }, dateStart, dateEnd, guest, createdAt }`; `id` — UUID v4, `createdAt` — UTC-инстант; поля `status` нет.
 - Кривое тело, `dateStart` или поля Guest — `400`; неизвестный Meeting Type — `404`; занятость, окно и прошлое — `409` (см. «Ошибки API»).
 
+## Предстоящие встречи
+
+- `GET /api/bookings` отдаёт все Booking всех Meeting Type, у которых `dateEnd > now`: идущие и будущие, по возрастанию `dateStart`.
+- Элемент — та же модель `Booking`, что и в ответе создания: `id`, `meetingType { id, title }`, `dateStart`, `dateEnd`, `guest`, `createdAt`; `guest.comment` показывается, если он есть.
+- Пагинации, фильтров и поиска нет.
+- Пустой список — `200` и `[]`; прошедшие брони в API недоступны, отдельного эндпоинта истории нет.
+- Время в API — UTC, в админке — `Europe/Moscow`; список обновляется при открытии страницы и по кнопке «Обновить», без polling и WebSocket.
+
 ## Ошибки API
 
 Все ошибки — один конверт: `{ error: { code, message, details? } }`.

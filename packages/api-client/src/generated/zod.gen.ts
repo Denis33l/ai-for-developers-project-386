@@ -134,6 +134,11 @@ export const zErrorResponse = z.object({
     error: zErrorBody
 });
 
+/**
+ * The request has succeeded.
+ */
+export const zApiListBookingsResponse = z.array(zBooking);
+
 export const zApiCreateBookingBody = zCreateBookingRequest;
 
 /**
