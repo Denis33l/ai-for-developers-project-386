@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { apiListBookings } from "@app/api-client";
 
-export const bookingsQueryKey = ["bookings"] as const;
+const bookingsQueryKey = ["bookings"] as const;
 
 export function useUpcomingBookings() {
   return useQuery({
@@ -20,5 +20,7 @@ export function useUpcomingBookings() {
 
       return data;
     },
+    refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
   });
 }

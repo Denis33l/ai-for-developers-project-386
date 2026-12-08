@@ -1,4 +1,5 @@
 const MOSCOW_TIME_ZONE = "Europe/Moscow";
+const MOSCOW_UTC_OFFSET_HOURS = 3;
 
 const moscowTimeFormatter = new Intl.DateTimeFormat("ru-RU", {
   timeZone: MOSCOW_TIME_ZONE,
@@ -40,7 +41,14 @@ function moscowNoon(date: string): Date {
     return new Date(Number.NaN);
   }
 
-  return new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12 - 3));
+  return new Date(
+    Date.UTC(
+      Number(match[1]),
+      Number(match[2]) - 1,
+      Number(match[3]),
+      12 - MOSCOW_UTC_OFFSET_HOURS,
+    ),
+  );
 }
 
 export function formatMoscowDayLabel(date: string): string {

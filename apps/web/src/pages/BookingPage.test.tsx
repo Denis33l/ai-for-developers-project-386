@@ -1,5 +1,5 @@
 import type { DaySlots, Slot } from "@app/api-client";
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
@@ -61,6 +61,8 @@ describe("BookingPage", () => {
     expect(screen.getByText("Обсуждение проекта")).toBeInTheDocument();
     expect(screen.getByText("30 мин")).toBeInTheDocument();
     expect(screen.queryByText("Загрузка типов встреч…")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Вход для администратора" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "На главную" })).not.toBeInTheDocument();
   });
 
   it("shows an empty state when there are no meeting types", async () => {
@@ -155,11 +157,19 @@ describe("BookingPage", () => {
     expect(calls.some((call) => SLOTS_PATH.test(call.url.pathname))).toBe(true);
 
     const weekend = within(days).getByRole("button", { name: /^сб, 12 декабря$/ });
-    expect(weekend).toBeDisabled();
-    expect(weekend).toHaveAttribute("title", "Выходной день");
+    expect(weekend).not.toBeDisabled();
+    expect(weekend).toHaveAttribute("aria-disabled", "true");
+    expect(weekend).toHaveAccessibleDescription("Выходной день");
+    weekend.focus();
+    expect(weekend).toHaveFocus();
+    await user.click(weekend);
+    expect(weekend).toHaveAttribute("aria-pressed", "false");
+    expect(screen.queryByRole("list", { name: "Свободные слоты" })).not.toBeInTheDocument();
 
     const emptyWorkday = within(days).getByRole("button", { name: /^вт, 8 декабря$/ });
-    expect(emptyWorkday).toBeDisabled();
+    expect(emptyWorkday).not.toBeDisabled();
+    expect(emptyWorkday).toHaveAttribute("aria-disabled", "true");
+    expect(emptyWorkday).toHaveAccessibleDescription("Нет свободных слотов");
     expect(emptyWorkday).toHaveAttribute("title", "Нет свободных слотов");
 
     const monday = within(days).getByRole("button", { name: /^пн, 7 декабря$/ });
@@ -325,6 +335,27 @@ describe("BookingPage booking flow", () => {
     expect(calls.filter((call) => call.method === "POST")).toHaveLength(0);
   });
 
+  it.each(["a@b.c", "a@b.12", "a..b@x.co"])(
+    "rejects the client-invalid email %s before sending",
+    async (email) => {
+      const user = userEvent.setup();
+      const { calls } = stubFetch([
+        MEETING_TYPES_ROUTE,
+        slotsRoute([makeSlot(SLOT_START)]),
+        { method: "POST", path: BOOKINGS_PATH, respond: () => jsonResponse(makeBooking(), 201) },
+      ]);
+
+      renderWithRouter(<BookingPage />);
+      await openGuestForm(user);
+      await user.type(screen.getByLabelText("Имя"), "Анна");
+      await user.type(screen.getByLabelText("Email"), email);
+      await user.click(screen.getByRole("button", { name: "Подтвердить" }));
+
+      expect(screen.getByText("Укажите корректный email")).toBeInTheDocument();
+      expect(calls.filter((call) => call.method === "POST")).toHaveLength(0);
+    },
+  );
+
   it("confirms the booking with type, Moscow time and guest details", async () => {
     const user = userEvent.setup();
     let postedBody: unknown;
@@ -365,8 +396,11 @@ describe("BookingPage booking flow", () => {
     expect(within(details).getByText("Анна")).toBeInTheDocument();
     expect(within(details).getByText("Anna@Example.COM")).toBeInTheDocument();
     expect(within(details).getByText("Позвоните за 5 минут")).toBeInTheDocument();
+    expect(within(details).queryByText(/Номер записи/)).not.toBeInTheDocument();
+    expect(screen.queryByText("22222222-2222-4222-8222-222222222222")).not.toBeInTheDocument();
 
     expect(screen.getByRole("button", { name: "Записаться ещё" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "На главную" })).toHaveLength(1);
     expect(screen.getByRole("link", { name: "На главную" })).toBeInTheDocument();
     expect(calls.filter((call) => call.method === "POST")).toHaveLength(1);
     expect(postedBody).toEqual({
@@ -455,7 +489,7 @@ describe("BookingPage booking flow", () => {
         path: BOOKINGS_PATH,
         respond: () =>
           jsonResponse(
-            { error: { code: "slot_not_available", message: SLOT_UNAVAILABLE_MESSAGE } },
+            { error: { code: "slot_not_available", message: "Другое сообщение о занятости" } },
             409,
           ),
       },
@@ -467,12 +501,22 @@ describe("BookingPage booking flow", () => {
     await user.click(screen.getByRole("button", { name: "Подтвердить" }));
 
     expect(await screen.findByText(SLOT_UNAVAILABLE_MESSAGE)).toBeInTheDocument();
+    expect(screen.queryByText("Другое сообщение о занятости")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Имя")).toHaveValue("Анна");
     expect(screen.getByLabelText("Email")).toHaveValue("Anna@Example.COM");
     expect(screen.getByLabelText("Комментарий")).toHaveValue("Позвоните за 5 минут");
 
     expect(await screen.findByRole("button", { name: "Обновить слоты" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Подтвердить" })).not.toBeInTheDocument();
+
+    const form = screen.getByLabelText("Имя").closest("form");
+    if (!form) {
+      throw new Error("Expected the guest form");
+    }
+
+    fireEvent.submit(form);
+    expect(screen.queryByRole("button", { name: "Подтвердить" })).not.toBeInTheDocument();
+    expect(calls.filter((call) => call.method === "POST")).toHaveLength(1);
 
     await waitFor(() => {
       expect(screen.queryByRole("button", { name: "09:00" })).not.toBeInTheDocument();
@@ -493,10 +537,20 @@ describe("BookingPage booking flow", () => {
     expect(calls.filter((call) => call.method === "POST")).toHaveLength(1);
   });
 
-  it("returns to meeting type selection when the type disappears", async () => {
+  it("returns to type selection and drops the stale type after a 404", async () => {
     const user = userEvent.setup();
+    let meetingTypesCalls = 0;
     stubFetch([
-      MEETING_TYPES_ROUTE,
+      {
+        method: "GET",
+        path: "/api/meeting-types",
+        respond: () => {
+          meetingTypesCalls += 1;
+          return meetingTypesCalls === 1
+            ? listResponse([makeMeetingType({ title: "Консультация" })])
+            : listResponse([]);
+        },
+      },
       slotsRoute([makeSlot(SLOT_START)]),
       {
         method: "POST",
@@ -512,11 +566,16 @@ describe("BookingPage booking flow", () => {
     await user.click(screen.getByRole("button", { name: "Подтвердить" }));
 
     expect(await screen.findByText("Тип встречи не найден")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Консультация/ })).toBeInTheDocument();
     expect(
       screen.getByText("Выберите тип встречи, чтобы увидеть свободные слоты."),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Подтвердить" })).not.toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(meetingTypesCalls).toBeGreaterThan(1);
+    });
+    expect(await screen.findByText("Пока нет типов встреч")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Консультация/ })).not.toBeInTheDocument();
   });
 
   it("retries the booking request after a network failure", async () => {

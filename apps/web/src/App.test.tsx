@@ -34,7 +34,7 @@ describe("App routing", () => {
     expect(await screen.findByText("Консультация")).toBeInTheDocument();
   });
 
-  it("opens the admin page when an administrator taps the login link", async () => {
+  it("opens the admin page from the home page", async () => {
     const user = userEvent.setup();
     stubMeetingTypes();
     renderWithRouter(<App />);
@@ -45,12 +45,15 @@ describe("App routing", () => {
     expect(screen.getByRole("button", { name: "Создать тип встречи" })).toBeInTheDocument();
   });
 
-  it.each(["/book", "/admin"])("returns to the home page from %s", async (path) => {
+  it.each([
+    { path: "/book", link: "Запись на звонок" },
+    { path: "/admin", link: "На главную" },
+  ])("returns to the home page from $path", async ({ path, link }) => {
     const user = userEvent.setup();
     stubMeetingTypes();
     renderWithRouter(<App />, path);
 
-    await user.click(screen.getByRole("link", { name: "На главную" }));
+    await user.click(screen.getByRole("link", { name: link }));
 
     expect(screen.getByRole("heading", { level: 1, name: "Запись на звонок" })).toBeInTheDocument();
   });
