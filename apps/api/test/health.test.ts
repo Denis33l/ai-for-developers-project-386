@@ -1,32 +1,16 @@
-import type { FastifyInstance } from "fastify";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { zApiHealthResponse } from "@app/api-client/zod";
+import { describe, expect, it } from "vitest";
 
 import { buildApp } from "../src/app.js";
 
-let app: FastifyInstance;
-let baseUrl: string;
-
-beforeAll(async () => {
-  app = buildApp();
-  await app.listen({ port: 0, host: "127.0.0.1" });
-
-  const address = app.server.address();
-  if (!address || typeof address === "string") {
-    throw new Error("Fastify did not return a TCP address");
-  }
-
-  baseUrl = `http://127.0.0.1:${address.port}`;
-});
-
-afterAll(async () => {
-  await app.close();
-});
-
 describe("GET /api/health", () => {
   it("starts and responds", async () => {
-    const response = await fetch(`${baseUrl}/api/health`);
+    const app = buildApp();
 
-    expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ status: "ok" });
+    const response = await app.inject({ method: "GET", url: "/api/health" });
+
+    expect(response.statusCode).toBe(200);
+    expect(zApiHealthResponse.parse(response.json())).toEqual({ status: "ok" });
+    await app.close();
   });
 });

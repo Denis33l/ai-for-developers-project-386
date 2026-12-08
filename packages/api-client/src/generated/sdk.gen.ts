@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ApiHealthData, ApiHealthResponses } from './types.gen';
+import type { ApiCreateBookingData, ApiCreateBookingErrors, ApiCreateBookingResponses, ApiCreateMeetingTypeData, ApiCreateMeetingTypeErrors, ApiCreateMeetingTypeResponses, ApiHealthData, ApiHealthResponses, ApiListBookingsData, ApiListBookingsResponses, ApiListMeetingTypesData, ApiListMeetingTypesErrors, ApiListMeetingTypesResponses, ApiListSlotsData, ApiListSlotsErrors, ApiListSlotsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -19,6 +19,45 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 };
 
 /**
+ * Возвращает идущие и предстоящие Booking всех типов встреч по возрастанию начала.
+ */
+export const apiListBookings = <ThrowOnError extends boolean = false>(options?: Options<ApiListBookingsData, ThrowOnError>): RequestResult<ApiListBookingsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ApiListBookingsResponses, unknown, ThrowOnError>({ url: '/api/bookings', ...options });
+
+/**
+ * Создаёт Booking: Guest занимает свободный Slot.
+ */
+export const apiCreateBooking = <ThrowOnError extends boolean = false>(options: Options<ApiCreateBookingData, ThrowOnError>): RequestResult<ApiCreateBookingResponses, ApiCreateBookingErrors, ThrowOnError> => (options.client ?? client).post<ApiCreateBookingResponses, ApiCreateBookingErrors, ThrowOnError>({
+    url: '/api/bookings',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Возвращает ok, когда API запущен и отвечает.
  */
 export const apiHealth = <ThrowOnError extends boolean = false>(options?: Options<ApiHealthData, ThrowOnError>): RequestResult<ApiHealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ApiHealthResponses, unknown, ThrowOnError>({ url: '/api/health', ...options });
+
+/**
+ * Публичный список типов встреч в порядке создания; постранично.
+ */
+export const apiListMeetingTypes = <ThrowOnError extends boolean = false>(options?: Options<ApiListMeetingTypesData, ThrowOnError>): RequestResult<ApiListMeetingTypesResponses, ApiListMeetingTypesErrors, ThrowOnError> => (options?.client ?? client).get<ApiListMeetingTypesResponses, ApiListMeetingTypesErrors, ThrowOnError>({ url: '/api/meeting-types', ...options });
+
+/**
+ * Создаёт тип встречи.
+ */
+export const apiCreateMeetingType = <ThrowOnError extends boolean = false>(options: Options<ApiCreateMeetingTypeData, ThrowOnError>): RequestResult<ApiCreateMeetingTypeResponses, ApiCreateMeetingTypeErrors, ThrowOnError> => (options.client ?? client).post<ApiCreateMeetingTypeResponses, ApiCreateMeetingTypeErrors, ThrowOnError>({
+    url: '/api/meeting-types',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Возвращает свободные слоты типа встречи на всё 14-дневное окно.
+ */
+export const apiListSlots = <ThrowOnError extends boolean = false>(options: Options<ApiListSlotsData, ThrowOnError>): RequestResult<ApiListSlotsResponses, ApiListSlotsErrors, ThrowOnError> => (options.client ?? client).get<ApiListSlotsResponses, ApiListSlotsErrors, ThrowOnError>({ url: '/api/meeting-types/{meetingTypeId}/slots', ...options });
