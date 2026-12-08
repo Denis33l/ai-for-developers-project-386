@@ -1,3 +1,8 @@
+import { zGuestData } from "@app/api-client";
+
+export const SLOT_CONFLICT_MESSAGE =
+  "Это время уже недоступно. Обновите список слотов и выберите другое.";
+
 export const bookingFieldMessages = {
   name: "Укажите имя от 1 до 100 символов",
   email: "Укажите корректный email",
@@ -14,7 +19,7 @@ export const bookingDetailFields: Record<string, BookingGuestField> = {
   "guest.comment": "comment",
 };
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const guestEmailSchema = zGuestData.shape.email;
 
 export function validateGuestDraft(
   name: string,
@@ -27,7 +32,7 @@ export function validateGuestDraft(
     errors.name = bookingFieldMessages.name;
   }
 
-  if (email.length < 1 || email.length > 254 || !EMAIL_PATTERN.test(email)) {
+  if (!guestEmailSchema.safeParse(email).success) {
     errors.email = bookingFieldMessages.email;
   }
 

@@ -10,6 +10,7 @@ import { SlotsCalendar } from "@/components/SlotsCalendar";
 import { SuccessBanner } from "@/components/SuccessBanner";
 import { Button } from "@/components/ui/button";
 import { formatMoscowDateTime } from "@/lib/format";
+import { meetingTypesQueryKey } from "@/queries/meeting-types";
 import { slotsQueryKey } from "@/queries/slots";
 
 function BookingDetails({ booking }: { booking: Booking }) {
@@ -42,7 +43,6 @@ function BookingDetails({ booking }: { booking: Booking }) {
           </div>
         ) : null}
       </dl>
-      <p className="text-xs text-muted-foreground">Номер записи: {booking.id}</p>
     </section>
   );
 }
@@ -94,6 +94,7 @@ export function BookingPage() {
     setSelectedSlot(null);
     setConflict(false);
     setNotice(message);
+    void queryClient.invalidateQueries({ queryKey: meetingTypesQueryKey });
   }
 
   function handleBookAgain() {
@@ -110,12 +111,6 @@ export function BookingPage() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Link className="font-semibold" to="/">
             Запись на звонок
-          </Link>
-          <Link
-            className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-            to="/admin"
-          >
-            Вход для администратора
           </Link>
         </div>
       </header>
@@ -166,7 +161,7 @@ export function BookingPage() {
                 key={selectedMeetingTypeId}
                 meetingTypeId={selectedMeetingTypeId}
                 onSelectSlot={handleSelectSlot}
-                selectedSlotStart={selectedSlot?.dateStart ?? null}
+                selectedSlotStart={conflict ? null : (selectedSlot?.dateStart ?? null)}
               />
             ) : (
               <p className="text-sm text-muted-foreground">
@@ -220,14 +215,6 @@ export function BookingPage() {
             )}
           </section>
         </div>
-
-        {confirmation ? null : (
-          <div>
-            <Button asChild variant="outline">
-              <Link to="/">На главную</Link>
-            </Button>
-          </div>
-        )}
       </main>
     </div>
   );

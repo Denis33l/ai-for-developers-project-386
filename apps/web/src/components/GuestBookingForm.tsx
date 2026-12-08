@@ -6,24 +6,22 @@ import {
   type Booking,
   type CreateBookingRequest,
   type Slot,
-  type ValidationIssue,
 } from "@app/api-client";
 
 import { ErrorPanel } from "@/components/ErrorPanel";
+import { FormAlert } from "@/components/FormAlert";
 import { FormField } from "@/components/FormField";
 import { Button } from "@/components/ui/button";
 import { isErrorResponse } from "@/lib/api";
 import {
   bookingDetailFields,
   type BookingFieldErrors,
-  type BookingGuestField,
+  SLOT_CONFLICT_MESSAGE,
   validateGuestDraft,
 } from "@/lib/booking-validation";
+import { clearFieldError, controlClassName, fieldErrorsFromDetails } from "@/lib/form-errors";
 
 const NETWORK_MESSAGE = "Не удалось создать запись. Попробуйте ещё раз.";
-
-const controlClassName =
-  "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive";
 
 type GuestBookingFormProps = {
   conflict: boolean;
@@ -34,19 +32,6 @@ type GuestBookingFormProps = {
   onRefreshSlots: () => void;
   slot: Slot;
 };
-
-function fieldErrorsFromDetails(details: ValidationIssue[] | undefined): BookingFieldErrors {
-  const errors: BookingFieldErrors = {};
-
-  for (const issue of details ?? []) {
-    const field = bookingDetailFields[issue.field];
-    if (field) {
-      errors[field] = issue.message;
-    }
-  }
-
-  return errors;
-}
 
 export function GuestBookingForm({
   conflict,
@@ -99,7 +84,7 @@ export function GuestBookingForm({
       }
 
       if (error.error.code === "slot_not_available") {
-        onConflict(error.error.message);
+        onConflict(SLOT_CONFLICT_MESSAGE);
         return;
       }
 
@@ -110,21 +95,9 @@ export function GuestBookingForm({
 
       setErrorSlotStart(slot.dateStart);
       setFormError(error.error.message);
-      setFieldErrors(fieldErrorsFromDetails(error.error.details));
+      setFieldErrors(fieldErrorsFromDetails(error.error.details, bookingDetailFields));
     },
   });
-
-  function clearFieldError(field: BookingGuestField) {
-    setFieldErrors((current) => {
-      if (!current[field]) {
-        return current;
-      }
-
-      const next = { ...current };
-      delete next[field];
-      return next;
-    });
-  }
 
   function submit(input: CreateBookingRequest) {
     setLastInput(input);
@@ -133,6 +106,10 @@ export function GuestBookingForm({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (conflict) {
+      return;
+    }
 
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
@@ -162,15 +139,7 @@ export function GuestBookingForm({
 
   return (
     <form className="space-y-4" noValidate onSubmit={handleSubmit}>
-      {visibleFormError ? (
-        <div
-          aria-live="assertive"
-          className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
-          role="alert"
-        >
-          {visibleFormError}
-        </div>
-      ) : null}
+      {visibleFormError ? <FormAlert message={visibleFormError} /> : null}
 
       {visibleNetworkError ? (
         <ErrorPanel
@@ -192,7 +161,7 @@ export function GuestBookingForm({
           id="guest-name"
           onChange={(event) => {
             setName(event.target.value);
-            clearFieldError("name");
+            setFieldErrors((current) => clearFieldError(current, "name"));
           }}
           type="text"
           value={name}
@@ -208,7 +177,7 @@ export function GuestBookingForm({
           id="guest-email"
           onChange={(event) => {
             setEmail(event.target.value);
-            clearFieldError("email");
+            setFieldErrors((current) => clearFieldError(current, "email"));
           }}
           type="email"
           value={email}
@@ -223,7 +192,7 @@ export function GuestBookingForm({
           id="guest-comment"
           onChange={(event) => {
             setComment(event.target.value);
-            clearFieldError("comment");
+            setFieldErrors((current) => clearFieldError(current, "comment"));
           }}
           rows={3}
           value={comment}

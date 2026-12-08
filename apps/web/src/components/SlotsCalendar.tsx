@@ -18,6 +18,10 @@ function dayHint(date: string): string {
   return isWeekendDate(date) ? "Выходной день" : "Нет свободных слотов";
 }
 
+function dayHintId(date: string): string {
+  return `day-hint-${date}`;
+}
+
 export function SlotsCalendar({
   meetingTypeId,
   onSelectSlot,
@@ -59,26 +63,37 @@ export function SlotsCalendar({
         {days.map((day) => {
           const disabled = day.slots.length === 0;
           const selected = day.date === selectedDate;
+          const hint = disabled ? dayHint(day.date) : null;
 
           return (
             <li key={day.date}>
               <button
+                aria-describedby={hint ? dayHintId(day.date) : undefined}
+                aria-disabled={disabled}
                 aria-pressed={selected}
                 className={cn(
                   "w-full rounded-lg border bg-card px-3 py-2 text-sm transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
                   disabled ? "cursor-not-allowed opacity-50" : "hover:border-primary/60",
                   selected && "border-primary ring-2 ring-primary/30",
                 )}
-                disabled={disabled}
                 onClick={() => {
+                  if (disabled) {
+                    return;
+                  }
+
                   setSelectedDate(day.date);
                   onSelectSlot?.(null);
                 }}
-                title={disabled ? dayHint(day.date) : undefined}
+                title={hint ?? undefined}
                 type="button"
               >
                 {formatMoscowDayLabel(day.date)}
               </button>
+              {hint ? (
+                <span className="sr-only" id={dayHintId(day.date)}>
+                  {hint}
+                </span>
+              ) : null}
             </li>
           );
         })}

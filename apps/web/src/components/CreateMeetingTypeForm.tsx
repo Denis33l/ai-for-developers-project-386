@@ -5,18 +5,18 @@ import {
   apiCreateMeetingType,
   type CreateMeetingTypeRequest,
   type MeetingDuration,
-  type ValidationIssue,
 } from "@app/api-client";
 
+import { FormAlert } from "@/components/FormAlert";
 import { FormField } from "@/components/FormField";
 import { SuccessBanner } from "@/components/SuccessBanner";
 import { Button } from "@/components/ui/button";
 import { isErrorResponse } from "@/lib/api";
+import { clearFieldError, controlClassName, fieldErrorsFromDetails } from "@/lib/form-errors";
 import {
-  meetingTypeFieldMessages,
-  validateMeetingTypeDraft,
-  type MeetingTypeField,
+  meetingTypeDetailFields,
   type MeetingTypeFieldErrors,
+  validateMeetingTypeDraft,
 } from "@/lib/meeting-type-validation";
 import { meetingTypesQueryKey } from "@/queries/meeting-types";
 
@@ -25,21 +25,6 @@ const DURATION_OPTIONS: MeetingDuration[] = Array.from(
   { length: 16 },
   (_unused, index) => (15 + index * 15) as MeetingDuration,
 );
-
-const controlClassName =
-  "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive";
-
-function fieldErrorsFromDetails(details: ValidationIssue[] | undefined): MeetingTypeFieldErrors {
-  const errors: MeetingTypeFieldErrors = {};
-
-  for (const issue of details ?? []) {
-    if (issue.field in meetingTypeFieldMessages) {
-      errors[issue.field as MeetingTypeField] = issue.message;
-    }
-  }
-
-  return errors;
-}
 
 export function CreateMeetingTypeForm() {
   const queryClient = useQueryClient();
@@ -78,7 +63,7 @@ export function CreateMeetingTypeForm() {
 
       if (isErrorResponse(error)) {
         setFormError(error.error.message);
-        setFieldErrors(fieldErrorsFromDetails(error.error.details));
+        setFieldErrors(fieldErrorsFromDetails(error.error.details, meetingTypeDetailFields));
         return;
       }
 
@@ -86,18 +71,6 @@ export function CreateMeetingTypeForm() {
       setFieldErrors({});
     },
   });
-
-  function clearFieldError(field: MeetingTypeField) {
-    setFieldErrors((current) => {
-      if (!current[field]) {
-        return current;
-      }
-
-      const next = { ...current };
-      delete next[field];
-      return next;
-    });
-  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -126,15 +99,7 @@ export function CreateMeetingTypeForm() {
 
   return (
     <form className="space-y-4" noValidate onSubmit={handleSubmit}>
-      {formError ? (
-        <div
-          aria-live="assertive"
-          className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
-          role="alert"
-        >
-          {formError}
-        </div>
-      ) : null}
+      <FormAlert message={formError} />
       {successMessage ? <SuccessBanner message={successMessage} /> : null}
 
       <FormField error={fieldErrors.title} id="meeting-type-title" label="Название">
@@ -146,7 +111,7 @@ export function CreateMeetingTypeForm() {
           id="meeting-type-title"
           onChange={(event) => {
             setTitle(event.target.value);
-            clearFieldError("title");
+            setFieldErrors((current) => clearFieldError(current, "title"));
           }}
           type="text"
           value={title}
@@ -161,7 +126,7 @@ export function CreateMeetingTypeForm() {
           id="meeting-type-description"
           onChange={(event) => {
             setDescription(event.target.value);
-            clearFieldError("description");
+            setFieldErrors((current) => clearFieldError(current, "description"));
           }}
           rows={3}
           value={description}
@@ -180,7 +145,7 @@ export function CreateMeetingTypeForm() {
           id="meeting-type-duration"
           onChange={(event) => {
             setDurationMinutes(Number(event.target.value) as MeetingDuration);
-            clearFieldError("durationMinutes");
+            setFieldErrors((current) => clearFieldError(current, "durationMinutes"));
           }}
           value={durationMinutes}
         >

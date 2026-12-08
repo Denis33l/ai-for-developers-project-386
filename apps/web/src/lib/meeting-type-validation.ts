@@ -8,6 +8,12 @@ export type MeetingTypeField = keyof typeof meetingTypeFieldMessages;
 
 export type MeetingTypeFieldErrors = Partial<Record<MeetingTypeField, string>>;
 
+export const meetingTypeDetailFields: Record<string, MeetingTypeField> = {
+  title: "title",
+  description: "description",
+  durationMinutes: "durationMinutes",
+};
+
 export function validateMeetingTypeDraft(
   title: string,
   description: string,

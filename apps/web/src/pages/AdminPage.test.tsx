@@ -1,4 +1,5 @@
 import type { Booking, CreateMeetingTypeRequest, MeetingType } from "@app/api-client";
+import { focusManager } from "@tanstack/react-query";
 import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -50,6 +51,9 @@ describe("AdminPage", () => {
     renderWithRouter(<AdminPage />);
 
     expect(screen.getByRole("heading", { level: 1, name: "Админка" })).toBeInTheDocument();
+    const banner = screen.getByRole("banner");
+    expect(within(banner).getByText("Админка")).toBeInTheDocument();
+    expect(within(banner).queryByText("Панель администратора")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Название")).toBeInTheDocument();
     expect(screen.getByLabelText("Описание")).toBeInTheDocument();
 
@@ -242,6 +246,7 @@ describe("AdminPage", () => {
 describe("AdminPage upcoming bookings feed", () => {
   afterEach(() => {
     vi.useRealTimers();
+    focusManager.setFocused(undefined);
   });
 
   it("shows upcoming bookings with Moscow time, guest details and id", async () => {
@@ -321,6 +326,26 @@ describe("AdminPage upcoming bookings feed", () => {
     expect(await screen.findByText("Обновлено в 10:09")).toBeInTheDocument();
     expect(bookingsCalls().length).toBeGreaterThan(callsBeforeRefresh);
     expect(await screen.findByText("88888888-8888-4888-8888-888888888888")).toBeInTheDocument();
+  });
+
+  it("does not refetch the feed when the window regains focus", async () => {
+    const { calls } = stubFetch([
+      { method: "GET", path: MEETING_TYPES_PATH, respond: () => listResponse([]) },
+      bookingsRoute([makeBooking()]),
+    ]);
+
+    renderWithRouter(<AdminPage />);
+    await screen.findByRole("list", { name: "Предстоящие встречи" });
+
+    const bookingsCalls = () =>
+      calls.filter((call) => call.method === "GET" && call.url.pathname === BOOKINGS_PATH);
+    const callsBeforeFocus = bookingsCalls().length;
+
+    focusManager.setFocused(false);
+    focusManager.setFocused(true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(bookingsCalls()).toHaveLength(callsBeforeFocus);
   });
 
   it("shows a skeleton while the feed is loading", async () => {

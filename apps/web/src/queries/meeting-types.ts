@@ -5,12 +5,12 @@ import { apiListMeetingTypes } from "@app/api-client";
 export const MEETING_TYPES_PAGE_SIZE = 10;
 export const meetingTypesQueryKey = ["meeting-types"] as const;
 
-export function useMeetingTypes(limit = MEETING_TYPES_PAGE_SIZE) {
+export function useMeetingTypes() {
   return useInfiniteQuery({
-    queryKey: [...meetingTypesQueryKey, limit],
+    queryKey: meetingTypesQueryKey,
     queryFn: async ({ pageParam }) => {
       const { data, error } = await apiListMeetingTypes({
-        query: { limit, offset: pageParam },
+        query: { limit: MEETING_TYPES_PAGE_SIZE, offset: pageParam },
       });
 
       if (error) {
