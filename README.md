@@ -7,7 +7,7 @@
 Учебный проект Хекслета: https://ru.hexlet.io/programs/ai-for-developers
 Как это должно работать: https://files.hexlet.app/a/2ipc5m
 
-> Статус: спецификация и контракт собраны — TypeSpec → OpenAPI → SDK, Fastify, React + Vite, Vitest, Oxlint/oxfmt, mise, hk и CI. Страницы записи и админки пока заглушки; реализация API и UI — следующий шаг.
+> Статус: реализация API и UI готова — TypeSpec → OpenAPI → SDK, Fastify, React + Vite, Vitest, Oxlint/oxfmt, mise, hk и CI. Заглушек больше нет: страницы записи и админки работают по контракту.
 
 ## Стек
 
