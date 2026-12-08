@@ -18,7 +18,7 @@ export function FormField({ children, className, error, id, label }: FormFieldPr
       </label>
       {children}
       {error ? (
-        <p className="text-sm text-destructive" id={`${id}-error`}>
+        <p aria-live="polite" className="text-sm text-destructive" id={`${id}-error`}>
           {error}
         </p>
       ) : null}

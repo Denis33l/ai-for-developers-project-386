@@ -1,7 +1,11 @@
-import { zApiListMeetingTypesQuery, zCreateMeetingTypeRequest } from "@app/api-client/zod";
+import {
+  zApiListMeetingTypesQuery,
+  zCreateBookingRequest,
+  zCreateMeetingTypeRequest,
+} from "@app/api-client/zod";
 
 import { validationError, type ErrorResponse, type ValidationIssue } from "./errors.js";
-import type { CreateMeetingTypeInput } from "./store.js";
+import type { CreateBookingInput, CreateMeetingTypeInput } from "./store.js";
 
 export type ParseResult<T> = { ok: true; value: T } | { ok: false; response: ErrorResponse };
 
@@ -9,6 +13,11 @@ const FIELD_MESSAGES: Record<string, string> = {
   title: "Укажите название от 1 до 100 символов",
   description: "Описание не должно превышать 500 символов",
   durationMinutes: "Выберите длительность от 15 до 240 минут",
+  meetingTypeId: "Выберите тип встречи",
+  dateStart: "Выберите свободное время",
+  "guest.name": "Укажите имя от 1 до 100 символов",
+  "guest.email": "Укажите корректный email",
+  "guest.comment": "Комментарий не должен превышать 500 символов",
   limit: "Укажите limit от 1 до 50",
   offset: "Укажите offset целым числом не меньше 0",
 };
@@ -60,6 +69,32 @@ export function parseCreateMeetingTypeBody(body: unknown): ParseResult<CreateMee
   }
 
   const parsed = zCreateMeetingTypeRequest.safeParse(candidate);
+  if (!parsed.success) {
+    return { ok: false, response: validationError(issuesFrom(parsed.error)) };
+  }
+
+  return { ok: true, value: parsed.data };
+}
+
+export function parseCreateBookingBody(body: unknown): ParseResult<CreateBookingInput> {
+  const source = isRecord(body) ? body : {};
+  const guestSource = isRecord(source.guest) ? source.guest : {};
+  const comment = trimString(guestSource.comment);
+  const guest: Record<string, unknown> = {
+    name: trimString(guestSource.name),
+    email: trimString(guestSource.email),
+  };
+
+  if (comment !== undefined && comment !== "") {
+    guest.comment = comment;
+  }
+
+  const parsed = zCreateBookingRequest.safeParse({
+    meetingTypeId: source.meetingTypeId,
+    dateStart: source.dateStart,
+    guest,
+  });
+
   if (!parsed.success) {
     return { ok: false, response: validationError(issuesFrom(parsed.error)) };
   }

@@ -13,12 +13,25 @@ const moscowDayFormatter = new Intl.DateTimeFormat("ru-RU", {
   month: "long",
 });
 
+const moscowDateTimeFormatter = new Intl.DateTimeFormat("ru-RU", {
+  timeZone: MOSCOW_TIME_ZONE,
+  weekday: "short",
+  day: "numeric",
+  month: "long",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
 export function formatDuration(minutes: number): string {
   return `${minutes} мин`;
 }
 
 export function formatMoscowTime(iso: string): string {
   return moscowTimeFormatter.format(new Date(iso));
+}
+
+export function formatMoscowDateTime(iso: string): string {
+  return moscowDateTimeFormatter.format(new Date(iso));
 }
 
 function moscowNoon(date: string): Date {
