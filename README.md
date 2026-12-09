@@ -218,6 +218,12 @@ mise run check
 mise run generate
 ```
 
+## Релизы
+
+Версии и `CHANGELOG.md` ведутся [release-please](https://github.com/googleapis/release-please) по Conventional Commits. После пуша в `main` workflow `.github/workflows/release-please.yml` создаёт или обновляет release-PR с новой версией; merge этого PR создаёт тег `vX.Y.Z` и GitHub Release. Конфигурация — `release-please-config.json` и `.release-please-manifest.json`.
+
+Версию в `package.json` и `CHANGELOG.md` вручную не редактируем: это делает release-please.
+
 ---
 
 <details>

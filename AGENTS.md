@@ -29,7 +29,9 @@
 - `scripts/check-generated.mjs` — проверка актуальности генерации, включая новые файлы
 - `mise.toml` — версии инструментов и задачи
 - `hk.pkl` — Git-хуки
+- `release-please-config.json` и `.release-please-manifest.json` — настройки релизов
 - `.github/workflows/ci.yml` — CI
+- `.github/workflows/release-please.yml` — release-PR по Conventional Commits
 
 ## Rules
 
@@ -41,6 +43,7 @@
 - Перед коммитом должен проходить `mise run check`.
 - Доменные правила живут в TypeSpec-контракте; сервер реализует контракт и проверяется тестами.
 - Браузерный тест в `apps/web/e2e` работает с запущенными API и web и не подменяет ответы API бронирования; коды и тела ответов проверяются Zod-схемами из `@app/api-client/zod`.
+- Версии и `CHANGELOG.md` ведёт release-please по Conventional Commits; не правь их вручную.
 - Окно записи: 14 календарных дат сегодня…сегодня+13, `Europe/Moscow`, Пн–Пт 09:00–17:00 без праздников, шаг 15 минут.
 
 ## Agent skills
