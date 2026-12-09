@@ -6,6 +6,7 @@
     "dist/**",
     "test-results/**",
     "playwright-report/**",
+    "CHANGELOG.md",
     "pnpm-lock.yaml",
     ".github/workflows/hexlet-check.yml",
     ".github/workflows/README.md",
