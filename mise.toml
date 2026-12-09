@@ -9,8 +9,8 @@ pitchfork = "2.38.0"
 jactionlint = "2.7.1"
 
 [tasks.setup]
-description = "Install dependencies and Git hooks"
-run = "pnpm install && hk install --mise"
+description = "Install dependencies, Playwright browsers and Git hooks"
+run = "pnpm install && pnpm exec playwright install chromium && hk install --mise"
 
 [tasks.generate]
 description = "Generate OpenAPI and TypeScript SDK"
@@ -49,13 +49,17 @@ run = "pnpm typecheck"
 description = "Run tests"
 run = "pnpm test"
 
+[tasks."test:e2e"]
+description = "Run the browser test against the real API and web app"
+run = "pnpm test:e2e"
+
 [tasks.build]
 description = "Build all packages"
 run = "pnpm build"
 
 [tasks.check]
 description = "Run all checks"
-run = "pnpm lint && jactionlint --shellcheck= && pnpm typecheck && pnpm test && pnpm build && pnpm check:generated"
+run = "pnpm lint && jactionlint --shellcheck= && pnpm typecheck && pnpm test && pnpm build && pnpm check:generated && pnpm test:e2e"
 
 [tasks."check:generated"]
 description = "Verify generated files are up to date"

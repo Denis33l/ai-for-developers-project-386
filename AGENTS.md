@@ -13,6 +13,7 @@
 - Lint: `mise run lint`
 - Typecheck: `mise run typecheck`
 - Tests: `mise run test`
+- Browser test against the running API and web app: `mise run test:e2e`
 - Build: `mise run build`
 - Fix formatting and lint: `mise run check:fix`
 - Regenerate contract and SDK: `mise run generate`
@@ -23,6 +24,9 @@
 - `packages/api-client` — сгенерированные types, SDK и Zod-схемы
 - `apps/api` — Fastify API
 - `apps/web` — React + Vite
+- `apps/web/e2e` — браузерный тест Playwright на запущенном приложении
+- `playwright.config.ts` — конфигурация браузерного теста
+- `scripts/check-generated.mjs` — проверка актуальности генерации, включая новые файлы
 - `mise.toml` — версии инструментов и задачи
 - `hk.pkl` — Git-хуки
 - `.github/workflows/ci.yml` — CI
@@ -30,11 +34,13 @@
 ## Rules
 
 - Коммиты — Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`, `build:`, `ci:`. Сообщение в императиве, <= 72 символов.
+- Коммит реализации ссылается на закрываемый тикет: `feat: запись на свободный слот (#12)`. GitHub превращает номер в ссылку, и по истории видно, какой коммит какую задачу делал.
 - Не редактируй `packages/contract/openapi/**` и `packages/api-client/src/generated/**` вручную. Меняй TypeSpec и запускай `mise run generate`.
 - Не редактируй `.github/workflows/hexlet-check.yml`.
 - TypeScript зафиксирован на 6.0.3: hey-api 0.99 несовместим с TypeScript 7.
 - Перед коммитом должен проходить `mise run check`.
 - Доменные правила живут в TypeSpec-контракте; сервер реализует контракт и проверяется тестами.
+- Браузерный тест в `apps/web/e2e` работает с запущенными API и web и не подменяет ответы API бронирования; коды и тела ответов проверяются Zod-схемами из `@app/api-client/zod`.
 - Окно записи: 14 календарных дат сегодня…сегодня+13, `Europe/Moscow`, Пн–Пт 09:00–17:00 без праздников, шаг 15 минут.
 
 ## Agent skills

@@ -11,6 +11,8 @@
   "ignorePatterns": [
     "node_modules/**",
     "dist/**",
+    "test-results/**",
+    "playwright-report/**",
     "packages/contract/openapi/**",
     "packages/api-client/src/generated/**"
   ],

@@ -4,6 +4,8 @@
   "ignorePatterns": [
     "node_modules/**",
     "dist/**",
+    "test-results/**",
+    "playwright-report/**",
     "pnpm-lock.yaml",
     ".github/workflows/hexlet-check.yml",
     ".github/workflows/README.md",

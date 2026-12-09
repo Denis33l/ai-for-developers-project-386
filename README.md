@@ -16,7 +16,7 @@
 - **Бэкенд:** Node.js + Fastify + TypeScript; данные хранятся в памяти процесса.
 - **Фронтенд:** React + Vite + TypeScript, TanStack Query, Tailwind CSS + shadcn/ui; React Router — маршруты главной, записи и админки.
 - **Даты:** `date-fns` + `date-fns-tz` — при реализации календаря.
-- **Тесты:** Vitest; API проверяется дымовым тестом через Fastify, веб — компонентными тестами React Testing Library.
+- **Тесты:** Vitest — контрактные API-тесты через Fastify и компонентные тесты React Testing Library; Playwright — браузерный сценарий на запущенном приложении с настоящим API без подмены ответов.
 - **Монорепо:** pnpm workspaces: `packages/contract`, `packages/api-client`, `apps/api`, `apps/web`.
 
 ## Сценарий
@@ -189,7 +189,7 @@ mise install
 mise run setup
 ```
 
-`mise run setup` устанавливает зависимости и Git-хуки. Версии Node, pnpm, hk, pitchfork и jactionlint зафиксированы в `mise.toml`. Если `mise` не появился в `PATH`, перезапусти терминал.
+`mise run setup` устанавливает зависимости, браузер Playwright и Git-хуки. Версии Node, pnpm, hk, pitchfork и jactionlint зафиксированы в `mise.toml`. Если `mise` не появился в `PATH`, перезапусти терминал.
 
 ## Использование
 
@@ -208,7 +208,9 @@ mise run dev
 mise run check
 ```
 
-Команда запускает Oxlint, oxfmt, jactionlint, проверку типов, Vitest и сборку. Она же выполняется в GitHub Actions на каждый push.
+Команда запускает Oxlint, oxfmt, jactionlint, проверку типов, контрактные API-тесты и компонентные тесты Vitest, браузерный тест Playwright на запущенном приложении, сборку и проверку актуальности сгенерированных файлов. Она же выполняется в GitHub Actions на каждый push.
+
+Браузерный тест поднимает API и web dev-серверы, проходит путь «админ создаёт тип встречи → гость бронирует слот → админ видит встречу» и проверяет коды и тела реальных ответов API через сгенерированные Zod-схемы. Ответы API не подменяются.
 
 Генерация контракта и SDK:
 
